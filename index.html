@@ -791,8 +791,8 @@
         <div class="header-actions">
             <select class="presenter-select" id="presenterSelect" title="Selecciona el presentador"></select>
             <span class="counter-badge" id="workCounter">0 / 15 obras</span>
-            <button class="btn btn-outline" id="openNamesBtn" title="Asignar o editar nombres de los 8 presentadores">Nombres</button>
             <button class="btn btn-outline" id="openGuideBtn" title="Ver instructivo para compartir desde otro PC">Instructivo</button>
+            <button class="btn btn-outline" id="openNamesBtn" title="Asignar o editar nombres de los 8 presentadores">Nombres</button>
             <button class="btn btn-outline" id="exportJsonBtn" title="Descargar respaldo de obras en archivo .json">Exportar</button>
             <button class="btn btn-outline" id="importJsonBtn" title="Cargar obras desde un archivo .json">Importar</button>
             <button class="btn btn-primary" id="openFormBtn">+ Cargar Obra</button>
@@ -801,9 +801,9 @@
 
     <main>
         <div class="empty-state" id="emptyState">
-            <h2 id="emptyTitle">Tablero sin registros cargados</h2>
-            <p id="emptyDesc">Comienza agregando fotografías y detalles de acontecimientos de las licitaciones u obras en curso (máximo 15 registros por presentador).</p>
-            <button class="btn btn-primary" onclick="openCreateModal()">+ Cargar Primera Obra</button>
+            <h2 id="emptyTitle">Seleccione su nombre</h2>
+            <p id="emptyDesc">Elige tu nombre en la barra superior para ver o cargar tus obras (máximo 15 registros por presentador), o selecciona "Todos" para revisar el tablero completo.</p>
+            <button class="btn btn-primary" id="emptyActionBtn" onclick="openCreateModal()">+ Cargar Primera Obra</button>
         </div>
 
         <div class="gallery-grid" id="galleryGrid"></div>
@@ -835,12 +835,12 @@
             </div>
             <ul class="guide-list">
                 <li class="guide-step">
-                    <strong>1. Carga tus obras en tu PC</strong>
-                    Selecciona tu nombre en el selector superior (o usa <strong>Nombres</strong> para asignar un espacio vacante) y registra hasta 15 obras con sus imágenes y acontecimientos.
+                    <strong>1. Selecciona tu nombre y carga tus obras en tu PC</strong>
+                    Elige tu nombre en el selector superior (o usa <strong>Nombres</strong> para asignar un espacio vacante) y registra hasta 15 obras con sus imágenes y acontecimientos.
                 </li>
                 <li class="guide-step">
                     <strong>2. Descarga tu archivo con "Exportar"</strong>
-                    Haz clic en <strong>Exportar</strong>. Se descargará por defecto un archivo con el nombre del presentador seleccionado (por ejemplo, <code>obras_luis_paz.json</code>). Llévalo en pendrive, correo o nube al PC de presentación.
+                    Haz clic en <strong>Exportar</strong>. Se descargará por defecto un archivo con el nombre del presentador seleccionado. Llévalo en pendrive, correo o nube al PC de presentación.
                 </li>
                 <li class="guide-step">
                     <strong>3. Súbelo en el PC de presentación con "Importar"</strong>
@@ -992,7 +992,7 @@
 
         let presenters = [...DEFAULT_PRESENTERS];
         let works = [];
-        let selectedPresenter = DEFAULT_PRESENTERS[0];
+        let selectedPresenter = '';
         let fsPresenterLock = null;
         let cardActivePhoto = {};
         let currentFsVisibleIndex = 0;
@@ -1039,6 +1039,7 @@
 
             const previousTop = selectedPresenter;
             topSelect.innerHTML = [
+                `<option value="">Seleccione su nombre</option>`,
                 ...presenters.map((name, idx) => {
                     const isVacant = idx >= 6 && name === DEFAULT_PRESENTERS[idx];
                     const label = isVacant ? `${name} (Vacante)` : name;
@@ -1047,8 +1048,8 @@
                 `<option value="ALL">Todos (${presenters.length} presentadores)</option>`
             ].join('');
 
-            if (previousTop !== 'ALL' && !presenters.includes(previousTop)) {
-                selectedPresenter = presenters[0];
+            if (previousTop !== '' && previousTop !== 'ALL' && !presenters.includes(previousTop)) {
+                selectedPresenter = '';
             }
             topSelect.value = selectedPresenter;
 
@@ -1137,7 +1138,7 @@
                 }
             });
 
-            if (selectedPresenter !== 'ALL') {
+            if (selectedPresenter && selectedPresenter !== 'ALL') {
                 const selIdx = oldNames.indexOf(selectedPresenter);
                 if (selIdx !== -1) {
                     selectedPresenter = newNames[selIdx];
@@ -1202,6 +1203,7 @@
         }
 
         function getVisibleWorks() {
+            if (!selectedPresenter) return [];
             if (selectedPresenter === 'ALL') return works;
             return works.filter(w => w.presenter === selectedPresenter);
         }
@@ -1226,7 +1228,9 @@
             const dataToExport = selectedPresenter === 'ALL' ? works : getVisibleWorks();
             const defaultFileName = selectedPresenter === 'ALL'
                 ? 'obras_todos_presentadores.json'
-                : `obras_${slugifyName(selectedPresenter)}.json`;
+                : selectedPresenter
+                    ? `obras_${slugifyName(selectedPresenter)}.json`
+                    : 'obras_seleccion.json';
 
             const blob = new Blob([JSON.stringify(dataToExport, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -1297,7 +1301,7 @@
                 if (targetGlobalIdx < 0 || targetGlobalIdx >= works.length) return;
                 const [moved] = works.splice(currentGlobalIdx, 1);
                 works.splice(targetGlobalIdx, 0, moved);
-            } else {
+            } else if (selectedPresenter) {
                 const presIndices = [];
                 works.forEach((w, i) => {
                     if (w.presenter === selectedPresenter) presIndices.push(i);
@@ -1417,6 +1421,11 @@
         openFormBtn.addEventListener('click', openCreateModal);
 
         function openCreateModal() {
+            if (!selectedPresenter) {
+                alert('Primero selecciona tu nombre en la lista desplegable superior.');
+                document.getElementById('presenterSelect').focus();
+                return;
+            }
             const targetPresenter = selectedPresenter === 'ALL' ? presenters[0] : selectedPresenter;
             if (getPresenterWorkCount(targetPresenter) >= MAX_WORKS_PER_PRESENTER) {
                 alert(`${targetPresenter} ya alcanzó el límite máximo de ${MAX_WORKS_PER_PRESENTER} obras.`);
@@ -1536,7 +1545,7 @@
                 works.pop();
                 return;
             }
-            if (selectedPresenter !== 'ALL' && selectedPresenter !== presenter) {
+            if (selectedPresenter && selectedPresenter !== 'ALL' && selectedPresenter !== presenter) {
                 selectedPresenter = presenter;
                 document.getElementById('presenterSelect').value = presenter;
             }
@@ -1711,8 +1720,22 @@
         function renderGallery() {
             const grid = document.getElementById('galleryGrid');
             const emptyState = document.getElementById('emptyState');
+            const emptyActionBtn = document.getElementById('emptyActionBtn');
             const counter = document.getElementById('workCounter');
             const visible = getVisibleWorks();
+
+            if (!selectedPresenter) {
+                counter.textContent = `Sin selección · ${works.length} en total`;
+                openFormBtn.disabled = true;
+                emptyState.style.display = 'block';
+                emptyActionBtn.style.display = 'none';
+                document.getElementById('emptyTitle').textContent = 'Seleccione su nombre';
+                document.getElementById('emptyDesc').textContent = 'Elige tu nombre en la barra superior para administrar o cargar tus obras (máximo 15 por presentador), o selecciona "Todos" para revisar el tablero completo.';
+                grid.innerHTML = '';
+                return;
+            }
+
+            emptyActionBtn.style.display = 'inline-flex';
 
             if (selectedPresenter === 'ALL') {
                 counter.textContent = `${works.length} / ${MAX_WORKS_PER_PRESENTER * presenters.length} obras (${presenters.length} pres.)`;
@@ -1907,7 +1930,6 @@
                     currentPhotoIndex = 0;
                     updateFullscreenContent();
                 } else {
-                    // Al terminar la última foto de la última obra del presentador, sale de pantalla completa
                     closeFullscreen();
                 }
                 return;
