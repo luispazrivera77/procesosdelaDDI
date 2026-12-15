@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de procesos de licitaciones y obras de la DDI de la ULS</title>
+    <title>Gestión de procesos de licitaciones y obras</title>
     <style>
         :root {
             --bg-color: #ffffff;
@@ -453,6 +453,8 @@
         .fullscreen-viewer {
             position: fixed;
             inset: 0;
+            width: 100vw;
+            height: 100vh;
             background-color: #000000;
             z-index: 2000;
             display: none;
@@ -648,8 +650,8 @@
 
     <header>
         <div class="header-title">
-            <h1>Gestión de procesos de licitaciones y obras de la DDI de la ULS</h1>
-            <p>Dirección de Infraestructura · Universidad de La Serena</p>
+            <h1>Gestión de procesos de licitaciones y obras</h1>
+            <p>DDI · Universidad de La Serena</p>
         </div>
         <div class="header-actions">
             <span class="counter-badge" id="workCounter">0 / 15 obras</span>
@@ -1064,7 +1066,6 @@
             renderGallery();
         }
 
-        // Eliminar foto activa o eliminar obra completa
         function deleteWork(id) {
             if (confirm('¿Deseas eliminar esta obra completa del tablero?')) {
                 works = works.filter(w => w.id !== id);
@@ -1207,9 +1208,29 @@
             }).join('');
         }
 
-        // --- Pantalla Completa y Desvanecimiento ---
+        // --- Pantalla Completa Real del Navegador y Desvanecimiento ---
         const fsViewer = document.getElementById('fullscreenViewer');
         const fsOverlay = document.getElementById('fsOverlayUI');
+
+        function enterBrowserFullscreen() {
+            if (document.fullscreenElement) return;
+            const req = fsViewer.requestFullscreen
+                || fsViewer.webkitRequestFullscreen
+                || fsViewer.msRequestFullscreen;
+            if (req) {
+                Promise.resolve(req.call(fsViewer)).catch(() => {});
+            }
+        }
+
+        function exitBrowserFullscreen() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) return;
+            const exit = document.exitFullscreen
+                || document.webkitExitFullscreen
+                || document.msExitFullscreen;
+            if (exit) {
+                Promise.resolve(exit.call(document)).catch(() => {});
+            }
+        }
 
         function openFullscreen(workIdx, photoIdx = 0) {
             currentWorkIndex = workIdx;
@@ -1217,6 +1238,7 @@
             updateFullscreenContent();
             fsViewer.classList.add('active');
             document.body.style.overflow = 'hidden';
+            enterBrowserFullscreen();
             resetInactivityTimer();
         }
 
@@ -1224,7 +1246,16 @@
             fsViewer.classList.remove('active');
             document.body.style.overflow = '';
             clearTimeout(inactivityTimer);
+            exitBrowserFullscreen();
         }
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && fsViewer.classList.contains('active')) {
+                fsViewer.classList.remove('active');
+                document.body.style.overflow = '';
+                clearTimeout(inactivityTimer);
+            }
+        });
 
         function updateFullscreenContent() {
             const work = works[currentWorkIndex];
