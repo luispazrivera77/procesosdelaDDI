@@ -7,12 +7,15 @@
     <style>
         :root {
             --bg-color: #ffffff;
-            --text-main: #1a202c;
-            --text-muted: #4a5568;
-            --accent: #003366;
-            --accent-hover: #002244;
-            --border-color: #e2e8f0;
-            --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            --text-main: #0f233c;
+            --text-muted: #475569;
+            --accent: #002b5c;
+            --accent-hover: #001b3a;
+            --uls-gold: #d99b16;
+            --uls-gold-dark: #9a6b06;
+            --uls-crimson: #9b1c2c;
+            --border-color: #dbe3ee;
+            --card-shadow: 0 2px 10px rgba(0, 43, 92, 0.06);
         }
 
         * {
@@ -31,7 +34,7 @@
         /* Encabezado */
         header {
             background-color: #ffffff;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 3px solid var(--uls-gold);
             padding: 0.85rem 1.5rem;
             display: flex;
             justify-content: space-between;
@@ -41,6 +44,7 @@
             position: sticky;
             top: 0;
             z-index: 100;
+            box-shadow: 0 2px 8px rgba(0, 43, 92, 0.05);
         }
 
         .header-title h1 {
@@ -53,6 +57,7 @@
         .header-title p {
             font-size: 0.78rem;
             color: var(--text-muted);
+            font-weight: 600;
         }
 
         .header-actions {
@@ -64,23 +69,25 @@
 
         .presenter-select {
             padding: 0.45rem 0.7rem;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #b8c7db;
             border-radius: 6px;
             font-size: 0.84rem;
             font-weight: 600;
-            color: var(--text-main);
-            background-color: #f8fafc;
+            color: var(--accent);
+            background-color: #f4f7fb;
             cursor: pointer;
         }
 
         .presenter-select:focus {
             outline: none;
             border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(217, 155, 22, 0.25);
         }
 
         .counter-badge {
-            background: #f1f5f9;
-            color: var(--text-main);
+            background: #eef3f9;
+            color: var(--accent);
+            border: 1px solid #d2deed;
             padding: 0.32rem 0.7rem;
             border-radius: 20px;
             font-size: 0.8rem;
@@ -110,6 +117,7 @@
         .btn-primary {
             background-color: var(--accent);
             color: #ffffff;
+            border-bottom: 2px solid var(--uls-gold);
         }
 
         .btn-primary:hover:not(:disabled) {
@@ -118,17 +126,19 @@
 
         .btn-primary:disabled {
             background-color: #cbd5e1;
+            border-bottom-color: #94a3b8;
             cursor: not-allowed;
         }
 
         .btn-outline {
             background-color: #ffffff;
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
+            color: var(--accent);
+            border: 1px solid #cbd5e1;
         }
 
         .btn-outline:hover:not(:disabled) {
-            background-color: #f8fafc;
+            background-color: #f4f7fb;
+            border-color: var(--accent);
         }
 
         .btn-outline:disabled {
@@ -138,12 +148,12 @@
 
         .btn-danger {
             background-color: transparent;
-            color: #c53030;
-            border: 1px solid #feb2b2;
+            color: var(--uls-crimson);
+            border: 1px solid #f1b8bf;
         }
 
         .btn-danger:hover {
-            background-color: #fff5f5;
+            background-color: #fdf2f4;
         }
 
         /* Contenedor Principal ajustado para 15 tarjetas (5x3) */
@@ -157,7 +167,8 @@
         .empty-state {
             text-align: center;
             padding: 4rem 1rem;
-            border: 2px dashed var(--border-color);
+            border: 2px dashed #c4d1e2;
+            background-color: #fafbfd;
             border-radius: 12px;
             max-width: 580px;
             margin: 2.5rem auto;
@@ -166,7 +177,7 @@
         .empty-state h2 {
             font-size: 1.2rem;
             margin-bottom: 0.5rem;
-            color: var(--text-main);
+            color: var(--accent);
         }
 
         .empty-state p {
@@ -196,7 +207,8 @@
 
         .work-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 8px 18px rgba(0, 43, 92, 0.1);
+            border-color: #b7c7dc;
         }
 
         .work-card.dragging {
@@ -205,8 +217,8 @@
         }
 
         .work-card.drag-over {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 2px rgba(0, 51, 102, 0.25);
+            border-color: var(--uls-gold);
+            box-shadow: 0 0 0 2px rgba(217, 155, 22, 0.3);
         }
 
         /* Barra superior de orden y posición */
@@ -215,7 +227,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 0.3rem 0.55rem;
-            background-color: #f8fafc;
+            background-color: #f4f7fb;
             border-bottom: 1px solid var(--border-color);
             font-size: 0.7rem;
             color: var(--text-muted);
@@ -239,7 +251,7 @@
         .btn-order {
             background: #ffffff;
             border: 1px solid #cbd5e1;
-            color: var(--text-main);
+            color: var(--accent);
             border-radius: 3px;
             padding: 0.08rem 0.38rem;
             font-size: 0.72rem;
@@ -249,8 +261,8 @@
         }
 
         .btn-order:hover:not(:disabled) {
-            background: #edf2f7;
-            border-color: #94a3b8;
+            background: #e6eef8;
+            border-color: var(--accent);
         }
 
         .btn-order:disabled {
@@ -262,7 +274,7 @@
             position: relative;
             width: 100%;
             height: 122px;
-            background-color: #f8fafc;
+            background-color: #f4f7fb;
             cursor: pointer;
             overflow: hidden;
         }
@@ -282,7 +294,7 @@
             position: absolute;
             top: 6px;
             left: 6px;
-            background: rgba(15, 23, 42, 0.78);
+            background: rgba(0, 43, 92, 0.86);
             color: #ffffff;
             padding: 2px 7px;
             border-radius: 999px;
@@ -294,7 +306,7 @@
             position: absolute;
             bottom: 6px;
             right: 6px;
-            background: rgba(0, 0, 0, 0.72);
+            background: rgba(0, 27, 58, 0.82);
             color: #fff;
             padding: 2px 7px;
             border-radius: 4px;
@@ -356,22 +368,22 @@
 
         .badge-presenter {
             background-color: #fef3c7;
-            color: #92400e;
+            color: var(--uls-gold-dark);
         }
 
         .badge-id {
-            background-color: #edf2f7;
-            color: #2d3748;
+            background-color: #e6eef8;
+            color: var(--accent);
         }
 
         .badge-role {
-            background-color: #ebf8ff;
-            color: #2b6cb0;
+            background-color: #fde8ec;
+            color: var(--uls-crimson);
         }
 
         .badge-type {
-            background-color: #f0fff4;
-            color: #276749;
+            background-color: #e8f1fb;
+            color: #003b7a;
         }
 
         .card-title {
@@ -406,7 +418,7 @@
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.55);
+            background: rgba(0, 27, 58, 0.58);
             backdrop-filter: blur(3px);
             display: none;
             justify-content: center;
@@ -424,8 +436,9 @@
             width: 100%;
             max-width: 620px;
             border-radius: 12px;
+            border-top: 4px solid var(--uls-gold);
             padding: 2rem;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 25px 50px -12px rgba(0, 27, 58, 0.3);
             max-height: 92vh;
             overflow-y: auto;
         }
@@ -462,7 +475,7 @@
         }
 
         .guide-step {
-            background: #f8fafc;
+            background: #f4f7fb;
             border: 1px solid var(--border-color);
             border-left: 4px solid var(--accent);
             border-radius: 6px;
@@ -479,9 +492,10 @@
 
         .guide-note {
             font-size: 0.82rem;
-            color: var(--text-muted);
+            color: var(--text-main);
             background: #fffbeb;
-            border: 1px solid #fde68a;
+            border: 1px solid #f5d078;
+            border-left: 4px solid var(--uls-gold);
             border-radius: 6px;
             padding: 0.65rem 0.9rem;
             margin-bottom: 1.25rem;
@@ -548,7 +562,7 @@
         }
 
         .file-upload-box {
-            border: 2px dashed #cbd5e1;
+            border: 2px dashed #b8c7db;
             border-radius: 8px;
             padding: 1.25rem;
             text-align: center;
@@ -618,7 +632,7 @@
 
         .fs-top-bar {
             padding: 1.5rem 2rem;
-            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.78), transparent);
+            background: linear-gradient(to bottom, rgba(0, 27, 58, 0.86), transparent);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -635,9 +649,9 @@
         }
 
         .btn-back-gallery {
-            background: rgba(255, 255, 255, 0.92);
-            color: #0f172a;
-            border: none;
+            background: rgba(255, 255, 255, 0.94);
+            color: var(--accent);
+            border: 2px solid var(--uls-gold);
             padding: 0.6rem 1.15rem;
             border-radius: 6px;
             font-weight: 700;
@@ -668,9 +682,9 @@
         }
 
         .btn-fs-danger {
-            background: rgba(229, 62, 62, 0.28);
+            background: rgba(155, 28, 44, 0.45);
             color: #fed7d7;
-            border: 1px solid rgba(254, 178, 178, 0.6);
+            border: 1px solid rgba(254, 178, 178, 0.65);
             padding: 0.55rem 0.9rem;
             border-radius: 6px;
             font-weight: 600;
@@ -680,14 +694,15 @@
         }
 
         .btn-fs-danger:hover {
-            background: rgba(229, 62, 62, 0.5);
+            background: rgba(155, 28, 44, 0.7);
         }
 
         .fs-slide-counter {
             color: #ffffff;
             font-size: 0.92rem;
             font-weight: 600;
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(0, 27, 58, 0.65);
+            border: 1px solid rgba(217, 155, 22, 0.6);
             padding: 0.38rem 0.85rem;
             border-radius: 20px;
         }
@@ -720,7 +735,7 @@
 
         .fs-bottom-caption {
             padding: 3rem 3.5rem 2.5rem;
-            background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.65) 65%, transparent 100%);
+            background: linear-gradient(to top, rgba(0, 18, 40, 0.92) 0%, rgba(0, 27, 58, 0.7) 65%, transparent 100%);
             color: #ffffff;
             pointer-events: auto;
         }
@@ -738,7 +753,8 @@
         }
 
         .fs-badge {
-            background: rgba(255, 255, 255, 0.2);
+            background: rgba(217, 155, 22, 0.28);
+            border: 1px solid rgba(217, 155, 22, 0.65);
             backdrop-filter: blur(4px);
             padding: 0.3rem 0.8rem;
             border-radius: 4px;
@@ -792,9 +808,9 @@
             <select class="presenter-select" id="presenterSelect" title="Selecciona el presentador"></select>
             <span class="counter-badge" id="workCounter">0 / 15 obras</span>
             <button class="btn btn-outline" id="openGuideBtn" title="Ver instructivo para compartir desde otro PC">Instructivo</button>
-            <button class="btn btn-outline" id="openNamesBtn" title="Asignar o editar nombres de los 8 presentadores">Nombres</button>
             <button class="btn btn-outline" id="exportJsonBtn" title="Descargar respaldo de obras en archivo .json">Exportar</button>
             <button class="btn btn-outline" id="importJsonBtn" title="Cargar obras desde un archivo .json">Importar</button>
+            <button class="btn btn-outline" id="openNamesBtn" title="Asignar o editar nombres de los 8 presentadores">Nombres</button>
             <button class="btn btn-primary" id="openFormBtn">+ Cargar Obra</button>
         </div>
     </header>
