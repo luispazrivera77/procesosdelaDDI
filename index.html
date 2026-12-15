@@ -9,7 +9,7 @@
             --bg-color: #ffffff;
             --text-main: #1a202c;
             --text-muted: #4a5568;
-            --accent: #003366; /* Azul institucional sobrio */
+            --accent: #003366;
             --accent-hover: #002244;
             --border-color: #e2e8f0;
             --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
@@ -81,7 +81,12 @@
             transition: all 0.2s ease;
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.4rem;
+        }
+
+        .btn-sm {
+            padding: 0.35rem 0.7rem;
+            font-size: 0.78rem;
         }
 
         .btn-primary {
@@ -111,9 +116,8 @@
 
         .btn-danger {
             background-color: transparent;
-            color: #e53e3e;
-            font-size: 0.8rem;
-            padding: 0.3rem 0.6rem;
+            color: #c53030;
+            border: 1px solid #feb2b2;
         }
 
         .btn-danger:hover {
@@ -192,11 +196,23 @@
             transform: scale(1.03);
         }
 
+        .photo-count-pill {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(15, 23, 42, 0.78);
+            color: #ffffff;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
         .fullscreen-hint {
             position: absolute;
             bottom: 12px;
             right: 12px;
-            background: rgba(0, 0, 0, 0.7);
+            background: rgba(0, 0, 0, 0.72);
             color: #fff;
             padding: 4px 10px;
             border-radius: 4px;
@@ -209,8 +225,32 @@
             opacity: 1;
         }
 
+        .thumbs-strip {
+            display: flex;
+            gap: 6px;
+            padding: 0.6rem 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .thumb-item {
+            width: 44px;
+            height: 32px;
+            border-radius: 4px;
+            object-fit: cover;
+            border: 2px solid transparent;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.2s, border-color 0.2s;
+        }
+
+        .thumb-item:hover,
+        .thumb-item.active {
+            opacity: 1;
+            border-color: var(--accent);
+        }
+
         .card-content {
-            padding: 1.5rem;
+            padding: 1.25rem 1.5rem 1.5rem;
             flex-grow: 1;
             display: flex;
             flex-direction: column;
@@ -267,11 +307,25 @@
             border-top: 1px solid var(--border-color);
             padding-top: 0.75rem;
             display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .card-footer-row {
+            display: flex;
+            gap: 0.45rem;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
         }
 
-        /* Modal de Formulario */
+        .card-footer-group {
+            display: flex;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        /* Modales */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -379,15 +433,23 @@
             border-color: var(--accent);
         }
 
-        .preview-img {
-            max-height: 160px;
-            margin-top: 0.75rem;
-            border-radius: 6px;
-            display: none;
-            margin-inline: auto;
+        .preview-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 0.9rem;
+            justify-content: center;
         }
 
-        /* Vista Pantalla Completa (Lightbox con desvanecimiento) */
+        .preview-img {
+            width: 96px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Visor Pantalla Completa */
         .fullscreen-viewer {
             position: fixed;
             inset: 0;
@@ -410,7 +472,6 @@
             user-select: none;
         }
 
-        /* Capa de información superpuesta que se desvanece */
         .fs-overlay-ui {
             position: absolute;
             inset: 0;
@@ -428,21 +489,30 @@
 
         .fs-top-bar {
             padding: 1.5rem 2rem;
-            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent);
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.78), transparent);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
             pointer-events: auto;
+        }
+
+        .fs-top-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
         }
 
         .btn-back-gallery {
             background: rgba(255, 255, 255, 0.92);
             color: #0f172a;
             border: none;
-            padding: 0.65rem 1.25rem;
+            padding: 0.6rem 1.15rem;
             border-radius: 6px;
             font-weight: 700;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             cursor: pointer;
             box-shadow: 0 4px 12px rgba(0,0,0,0.3);
             transition: background 0.2s;
@@ -452,16 +522,47 @@
             background: #ffffff;
         }
 
+        .btn-fs-action {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            padding: 0.55rem 0.9rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-fs-action:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-fs-danger {
+            background: rgba(229, 62, 62, 0.28);
+            color: #fed7d7;
+            border: 1px solid rgba(254, 178, 178, 0.6);
+            padding: 0.55rem 0.9rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-fs-danger:hover {
+            background: rgba(229, 62, 62, 0.5);
+        }
+
         .fs-slide-counter {
             color: #ffffff;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: 600;
             background: rgba(0, 0, 0, 0.5);
-            padding: 0.4rem 0.9rem;
+            padding: 0.38rem 0.85rem;
             border-radius: 20px;
         }
 
-        /* Controles laterales de navegación */
         .fs-nav-btn {
             position: absolute;
             top: 50%;
@@ -488,7 +589,6 @@
         .fs-prev { left: 1.5rem; }
         .fs-next { right: 1.5rem; }
 
-        /* Textos protagonistas sobre la imagen */
         .fs-bottom-caption {
             padding: 3rem 3.5rem 2.5rem;
             background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.65) 65%, transparent 100%);
@@ -548,7 +648,7 @@
 
     <header>
         <div class="header-title">
-            <h1>Gestión de procesos de licitaciones y obras</h1>
+            <h1>Gestión de procesos de licitaciones y obras de la DDI de la ULS</h1>
             <p>Dirección de Infraestructura · Universidad de La Serena</p>
         </div>
         <div class="header-actions">
@@ -558,22 +658,24 @@
     </header>
 
     <main>
-        <!-- Mensaje inicial cuando no hay obras -->
         <div class="empty-state" id="emptyState">
             <h2>Tablero sin registros cargados</h2>
             <p>Comienza agregando fotografías y detalles de acontecimientos de las licitaciones u obras en curso (máximo 15 registros).</p>
-            <button class="btn btn-primary" onclick="openModal()">+ Cargar Primera Obra</button>
+            <button class="btn btn-primary" onclick="openCreateModal()">+ Cargar Primera Obra</button>
         </div>
 
-        <!-- Galería de tarjetas -->
         <div class="gallery-grid" id="galleryGrid"></div>
     </main>
 
-    <!-- Modal Formulario de Carga -->
+    <!-- Inputs ocultos para agregar y reemplazar imágenes -->
+    <input type="file" id="addMoreImagesInput" accept="image/*" multiple style="display:none">
+    <input type="file" id="replaceImageInput" accept="image/*" style="display:none">
+
+    <!-- Modal Crear / Editar Obra -->
     <div class="modal-overlay" id="formModal">
         <div class="modal-box">
             <div class="modal-header">
-                <h2>Registrar Nueva Obra o Proceso</h2>
+                <h2 id="formModalTitle">Registrar Nueva Obra o Proceso</h2>
                 <button class="close-modal" onclick="closeModal()">&times;</button>
             </div>
             <form id="workForm">
@@ -615,19 +717,19 @@
                         <textarea id="workEvents" required placeholder="Describe hitos relevantes, estado de avance, observaciones técnicas o administrativas..."></textarea>
                     </div>
 
-                    <div class="form-group full-width">
-                        <label>Fotografía de la Obra *</label>
-                        <div class="file-upload-box" onclick="document.getElementById('workImage').click()">
-                            <span id="fileLabelText">Haz clic para seleccionar una imagen (JPG, PNG, WEBP)</span>
-                            <input type="file" id="workImage" accept="image/*" required style="display:none">
-                            <img id="imagePreview" class="preview-img" alt="Vista previa">
+                    <div class="form-group full-width" id="createImagesGroup">
+                        <label>Fotografías de la Obra (puedes seleccionar varias) *</label>
+                        <div class="file-upload-box" onclick="document.getElementById('workImages').click()">
+                            <span id="fileLabelText">Haz clic para seleccionar una o más imágenes (JPG, PNG, WEBP)</span>
+                            <input type="file" id="workImages" accept="image/*" multiple style="display:none">
+                            <div id="imagePreviewGrid" class="preview-grid"></div>
                         </div>
                     </div>
                 </div>
 
                 <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem;">
                     <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Publicar en Tablero</button>
+                    <button type="submit" class="btn btn-primary" id="submitFormBtn">Publicar en Tablero</button>
                 </div>
             </form>
         </div>
@@ -638,19 +740,30 @@
         <img id="fsImage" src="" alt="Vista pantalla completa">
 
         <div class="fs-overlay-ui" id="fsOverlayUI">
-            <!-- Barra superior -->
             <div class="fs-top-bar">
                 <button class="btn-back-gallery" onclick="closeFullscreen()">
                     &larr; Volver a la galería de obras
                 </button>
-                <span class="fs-slide-counter" id="fsCounter">1 / 1</span>
+                <div class="fs-top-actions">
+                    <button class="btn-fs-action" onclick="openEditModal(currentWorkIndex)">
+                        Editar texto
+                    </button>
+                    <button class="btn-fs-action" onclick="triggerReplaceImage(currentWorkIndex, currentPhotoIndex)">
+                        Reemplazar imagen
+                    </button>
+                    <button class="btn-fs-action" onclick="triggerAddImagesForWork(currentWorkIndex)">
+                        + Cargar más imágenes
+                    </button>
+                    <button class="btn-fs-danger" onclick="deleteCurrentFullscreenPhoto()">
+                        Eliminar
+                    </button>
+                    <span class="fs-slide-counter" id="fsCounter">Obra 1/1 · Foto 1/1</span>
+                </div>
             </div>
 
-            <!-- Flechas anterior / siguiente -->
             <button class="fs-nav-btn fs-prev" onclick="navigateFullscreen(-1)" title="Anterior (Flecha Izquierda)">&#10094;</button>
             <button class="fs-nav-btn fs-next" onclick="navigateFullscreen(1)" title="Siguiente (Flecha Derecha)">&#10095;</button>
 
-            <!-- Textos sobre la imagen -->
             <div class="fs-bottom-caption">
                 <div class="fs-caption-inner">
                     <div class="fs-badges">
@@ -667,135 +780,357 @@
 
     <script>
         const MAX_WORKS = 15;
-        const STORAGE_KEY = 'ddi_uls_obras_v1';
+        const STORAGE_KEY = 'ddi_uls_obras_v2';
         let works = [];
-        let currentFsIndex = 0;
+        let cardActivePhoto = {};
+        let currentWorkIndex = 0;
+        let currentPhotoIndex = 0;
+        let editingWorkIndex = null;
+        let pendingAddWorkIndex = null;
+        let pendingReplaceTarget = null;
         let inactivityTimer = null;
-        let currentBase64Image = '';
+        let draftImages = [];
 
-        // Inicialización
         document.addEventListener('DOMContentLoaded', () => {
             loadFromStorage();
             renderGallery();
         });
 
         function loadFromStorage() {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                try {
-                    works = JSON.parse(saved);
-                } catch (e) {
-                    works = [];
+            const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ddi_uls_obras_v1');
+            if (!saved) return;
+            try {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed)) {
+                    works = parsed.map(w => ({
+                        ...w,
+                        images: Array.isArray(w.images) ? w.images : (w.image ? [w.image] : [])
+                    })).filter(w => w.images.length > 0);
                 }
+            } catch (e) {
+                works = [];
             }
         }
 
         function saveToStorage() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(works));
+                return true;
             } catch (e) {
-                alert('El almacenamiento local del navegador está lleno debido al tamaño de las imágenes. Intenta con imágenes más livianas.');
+                alert('El almacenamiento local del navegador está lleno por el tamaño de las imágenes. Intenta con menos fotos o imágenes más livianas.');
+                return false;
             }
         }
 
-        // Control Modal Formulario
+        function compressImageFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const maxDim = 1600;
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxDim || height > maxDim) {
+                            if (width > height) {
+                                height = Math.round((height * maxDim) / width);
+                                width = maxDim;
+                            } else {
+                                width = Math.round((width * maxDim) / height);
+                                height = maxDim;
+                            }
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.82));
+                    };
+                    img.onerror = reject;
+                    img.src = event.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function processFilesList(fileList) {
+            const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+            const results = [];
+            for (const file of files) {
+                const compressed = await compressImageFile(file);
+                results.push(compressed);
+            }
+            return results;
+        }
+
+        // Modal Crear / Editar Texto
         const modal = document.getElementById('formModal');
         const openFormBtn = document.getElementById('openFormBtn');
 
-        openFormBtn.addEventListener('click', openModal);
+        openFormBtn.addEventListener('click', openCreateModal);
 
-        function openModal() {
+        function openCreateModal() {
             if (works.length >= MAX_WORKS) {
                 alert(`Se ha alcanzado el límite máximo de ${MAX_WORKS} obras.`);
                 return;
             }
+            editingWorkIndex = null;
+            document.getElementById('formModalTitle').textContent = 'Registrar Nueva Obra o Proceso';
+            document.getElementById('submitFormBtn').textContent = 'Publicar en Tablero';
+            document.getElementById('createImagesGroup').style.display = 'block';
+            document.getElementById('workImages').required = true;
             document.getElementById('workForm').reset();
-            document.getElementById('imagePreview').style.display = 'none';
-            document.getElementById('fileLabelText').textContent = 'Haz clic para seleccionar una imagen (JPG, PNG, WEBP)';
-            currentBase64Image = '';
+            document.getElementById('imagePreviewGrid').innerHTML = '';
+            document.getElementById('fileLabelText').textContent = 'Haz clic para seleccionar una o más imágenes (JPG, PNG, WEBP)';
+            draftImages = [];
+            modal.classList.add('active');
+        }
+
+        function openEditModal(workIdx) {
+            const work = works[workIdx];
+            if (!work) return;
+            editingWorkIndex = workIdx;
+            document.getElementById('formModalTitle').textContent = 'Editar Texto de la Obra';
+            document.getElementById('submitFormBtn').textContent = 'Guardar Cambios';
+            document.getElementById('createImagesGroup').style.display = 'none';
+            document.getElementById('workImages').required = false;
+
+            document.getElementById('workName').value = work.name;
+            document.getElementById('workId').value = work.code;
+            document.getElementById('workRole').value = work.role;
+            document.getElementById('workType').value = work.type;
+            document.getElementById('workEvents').value = work.events;
+
             modal.classList.add('active');
         }
 
         function closeModal() {
+            editingWorkIndex = null;
             modal.classList.remove('active');
         }
 
-        // Compresión y lectura de imagen para optimizar memoria
-        document.getElementById('workImage').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
+        document.getElementById('workImages').addEventListener('change', async function(e) {
+            if (!e.target.files.length) return;
+            document.getElementById('fileLabelText').textContent = 'Procesando imágenes...';
+            draftImages = await processFilesList(e.target.files);
+            document.getElementById('fileLabelText').textContent = `${draftImages.length} imagen(es) seleccionada(s)`;
 
-            document.getElementById('fileLabelText').textContent = `Archivo: ${file.name}`;
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                const img = new Image();
-                img.onload = function() {
-                    // Redimensionar suavemente a max 1600px de ancho para mantener calidad HD sin saturar localStorage
-                    const canvas = document.createElement('canvas');
-                    const maxDim = 1600;
-                    let width = img.width;
-                    let height = img.height;
-
-                    if (width > maxDim || height > maxDim) {
-                        if (width > height) {
-                            height = Math.round((height * maxDim) / width);
-                            width = maxDim;
-                        } else {
-                            width = Math.round((width * maxDim) / height);
-                            height = maxDim;
-                        }
-                    }
-
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-
-                    currentBase64Image = canvas.toDataURL('image/jpeg', 0.82);
-                    const preview = document.getElementById('imagePreview');
-                    preview.src = currentBase64Image;
-                    preview.style.display = 'block';
-                };
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(file);
+            const previewGrid = document.getElementById('imagePreviewGrid');
+            previewGrid.innerHTML = draftImages
+                .map((src, i) => `<img src="${src}" class="preview-img" alt="Vista previa ${i + 1}">`)
+                .join('');
         });
 
-        // Envío del formulario
         document.getElementById('workForm').addEventListener('submit', function(e) {
             e.preventDefault();
 
-            if (!currentBase64Image) {
-                alert('Por favor selecciona una imagen.');
+            const name = document.getElementById('workName').value.trim();
+            const code = document.getElementById('workId').value.trim();
+            const role = document.getElementById('workRole').value;
+            const type = document.getElementById('workType').value;
+            const events = document.getElementById('workEvents').value.trim();
+
+            if (editingWorkIndex !== null) {
+                const target = works[editingWorkIndex];
+                if (!target) return;
+                const backup = { ...target };
+                target.name = name;
+                target.code = code;
+                target.role = role;
+                target.type = type;
+                target.events = events;
+
+                if (!saveToStorage()) {
+                    works[editingWorkIndex] = backup;
+                    return;
+                }
+                renderGallery();
+                if (fsViewer.classList.contains('active') && currentWorkIndex === editingWorkIndex) {
+                    updateFullscreenContent();
+                }
+                closeModal();
+                return;
+            }
+
+            if (!draftImages.length) {
+                alert('Por favor selecciona al menos una imagen.');
                 return;
             }
 
             const newWork = {
                 id: Date.now(),
-                name: document.getElementById('workName').value.trim(),
-                code: document.getElementById('workId').value.trim(),
-                role: document.getElementById('workRole').value,
-                type: document.getElementById('workType').value,
-                events: document.getElementById('workEvents').value.trim(),
-                image: currentBase64Image
+                name,
+                code,
+                role,
+                type,
+                events,
+                images: [...draftImages]
             };
 
             works.push(newWork);
-            saveToStorage();
+            if (!saveToStorage()) {
+                works.pop();
+                return;
+            }
             renderGallery();
             closeModal();
         });
 
-        // Eliminar obra
+        // Cargar más imágenes a una obra
+        const addMoreInput = document.getElementById('addMoreImagesInput');
+
+        function triggerAddImagesForWork(workIdx) {
+            if (workIdx < 0 || workIdx >= works.length) return;
+            pendingAddWorkIndex = workIdx;
+            addMoreInput.value = '';
+            addMoreInput.click();
+        }
+
+        addMoreInput.addEventListener('change', async function(e) {
+            if (!e.target.files.length || pendingAddWorkIndex === null) return;
+            const targetWork = works[pendingAddWorkIndex];
+            if (!targetWork) return;
+
+            const added = await processFilesList(e.target.files);
+            if (!added.length) return;
+
+            const prevLen = targetWork.images.length;
+            targetWork.images.push(...added);
+
+            if (!saveToStorage()) {
+                targetWork.images.length = prevLen;
+                pendingAddWorkIndex = null;
+                return;
+            }
+
+            cardActivePhoto[targetWork.id] = prevLen;
+            renderGallery();
+
+            if (fsViewer.classList.contains('active') && currentWorkIndex === pendingAddWorkIndex) {
+                currentPhotoIndex = prevLen;
+                updateFullscreenContent();
+            }
+
+            pendingAddWorkIndex = null;
+        });
+
+        // Reemplazar imagen activa
+        const replaceInput = document.getElementById('replaceImageInput');
+
+        function triggerReplaceImage(workIdx, photoIdx) {
+            const work = works[workIdx];
+            if (!work || !work.images.length) return;
+            const safePhotoIdx = Math.max(0, Math.min(photoIdx, work.images.length - 1));
+            pendingReplaceTarget = { workIdx, photoIdx: safePhotoIdx };
+            replaceInput.value = '';
+            replaceInput.click();
+        }
+
+        replaceInput.addEventListener('change', async function(e) {
+            if (!e.target.files.length || !pendingReplaceTarget) return;
+            const { workIdx, photoIdx } = pendingReplaceTarget;
+            const targetWork = works[workIdx];
+            if (!targetWork || !targetWork.images[photoIdx]) return;
+
+            const processed = await processFilesList(e.target.files);
+            if (!processed.length) return;
+
+            const prevImg = targetWork.images[photoIdx];
+            targetWork.images[photoIdx] = processed[0];
+
+            if (!saveToStorage()) {
+                targetWork.images[photoIdx] = prevImg;
+                pendingReplaceTarget = null;
+                return;
+            }
+
+            cardActivePhoto[targetWork.id] = photoIdx;
+            renderGallery();
+
+            if (fsViewer.classList.contains('active') && currentWorkIndex === workIdx) {
+                currentPhotoIndex = photoIdx;
+                updateFullscreenContent();
+            }
+
+            pendingReplaceTarget = null;
+        });
+
+        function selectCardPhoto(workId, photoIdx) {
+            cardActivePhoto[workId] = photoIdx;
+            renderGallery();
+        }
+
+        // Eliminar foto activa o eliminar obra completa
         function deleteWork(id) {
-            if (confirm('¿Deseas eliminar esta obra del tablero?')) {
+            if (confirm('¿Deseas eliminar esta obra completa del tablero?')) {
                 works = works.filter(w => w.id !== id);
+                delete cardActivePhoto[id];
                 saveToStorage();
                 renderGallery();
             }
         }
 
-        // Renderizar Galería
+        function deleteCardPhotoOrWork(workIdx, photoIdx) {
+            const work = works[workIdx];
+            if (!work) return;
+
+            if (work.images.length > 1) {
+                if (!confirm('¿Deseas eliminar la imagen seleccionada de esta obra?')) return;
+                const prevImages = [...work.images];
+                work.images.splice(photoIdx, 1);
+                if (!saveToStorage()) {
+                    work.images = prevImages;
+                    return;
+                }
+                const nextIdx = Math.min(photoIdx, work.images.length - 1);
+                cardActivePhoto[work.id] = nextIdx;
+                renderGallery();
+                return nextIdx;
+            }
+
+            deleteWork(work.id);
+            return null;
+        }
+
+        function deleteCurrentFullscreenPhoto() {
+            const work = works[currentWorkIndex];
+            if (!work) return;
+
+            if (work.images.length > 1) {
+                if (!confirm('¿Deseas eliminar esta imagen de la obra?')) return;
+                const prevImages = [...work.images];
+                work.images.splice(currentPhotoIndex, 1);
+                if (!saveToStorage()) {
+                    work.images = prevImages;
+                    return;
+                }
+                currentPhotoIndex = Math.min(currentPhotoIndex, work.images.length - 1);
+                cardActivePhoto[work.id] = currentPhotoIndex;
+                renderGallery();
+                updateFullscreenContent();
+                return;
+            }
+
+            if (!confirm('Esta es la única imagen de la obra. ¿Deseas eliminar la obra completa del tablero?')) return;
+            const removedId = work.id;
+            works.splice(currentWorkIndex, 1);
+            delete cardActivePhoto[removedId];
+            saveToStorage();
+            renderGallery();
+
+            if (!works.length) {
+                closeFullscreen();
+                return;
+            }
+            currentWorkIndex = currentWorkIndex % works.length;
+            currentPhotoIndex = 0;
+            updateFullscreenContent();
+        }
+
         function renderGallery() {
             const grid = document.getElementById('galleryGrid');
             const emptyState = document.getElementById('emptyState');
@@ -811,37 +1146,74 @@
             }
 
             emptyState.style.display = 'none';
-            grid.innerHTML = works.map((work, index) => `
-                <article class="work-card">
-                    <div class="card-image-wrapper" onclick="openFullscreen(${index})">
-                        <img src="${work.image}" alt="${escapeHtml(work.name)}">
-                        <span class="fullscreen-hint">Clic para pantalla completa</span>
-                    </div>
-                    <div class="card-content">
-                        <div class="badges-row">
-                            <span class="badge badge-id">ID: ${escapeHtml(work.code)}</span>
-                            <span class="badge badge-role">${escapeHtml(work.role)}</span>
-                            <span class="badge badge-type">${escapeHtml(work.type)}</span>
+            grid.innerHTML = works.map((work, wIdx) => {
+                const activeIdx = Math.min(cardActivePhoto[work.id] || 0, work.images.length - 1);
+                const mainImg = work.images[activeIdx];
+                const thumbsHtml = work.images.length > 1
+                    ? `<div class="thumbs-strip">
+                        ${work.images.map((imgSrc, pIdx) => `
+                            <img src="${imgSrc}"
+                                 class="thumb-item ${pIdx === activeIdx ? 'active' : ''}"
+                                 alt="Miniatura ${pIdx + 1}"
+                                 onclick="selectCardPhoto(${work.id}, ${pIdx})">
+                        `).join('')}
+                       </div>`
+                    : '';
+
+                const deleteLabel = work.images.length > 1 ? 'Eliminar foto' : 'Eliminar obra';
+
+                return `
+                    <article class="work-card">
+                        <div class="card-image-wrapper" onclick="openFullscreen(${wIdx}, ${activeIdx})">
+                            <img src="${mainImg}" alt="${escapeHtml(work.name)}">
+                            <span class="photo-count-pill">${activeIdx + 1} / ${work.images.length} foto(s)</span>
+                            <span class="fullscreen-hint">Clic para pantalla completa</span>
                         </div>
-                        <h3 class="card-title">${escapeHtml(work.name)}</h3>
-                        <p class="card-events">${escapeHtml(work.events)}</p>
-                        <div class="card-footer">
-                            <button class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="openFullscreen(${index})">
-                                Ver en pantalla completa
-                            </button>
-                            <button class="btn btn-danger" onclick="deleteWork(${work.id})">Eliminar</button>
+                        ${thumbsHtml}
+                        <div class="card-content">
+                            <div class="badges-row">
+                                <span class="badge badge-id">ID: ${escapeHtml(work.code)}</span>
+                                <span class="badge badge-role">${escapeHtml(work.role)}</span>
+                                <span class="badge badge-type">${escapeHtml(work.type)}</span>
+                            </div>
+                            <h3 class="card-title">${escapeHtml(work.name)}</h3>
+                            <p class="card-events">${escapeHtml(work.events)}</p>
+                            <div class="card-footer">
+                                <div class="card-footer-row">
+                                    <div class="card-footer-group">
+                                        <button class="btn btn-outline btn-sm" onclick="openFullscreen(${wIdx}, ${activeIdx})">
+                                            Pantalla completa
+                                        </button>
+                                        <button class="btn btn-outline btn-sm" onclick="openEditModal(${wIdx})">
+                                            Editar texto
+                                        </button>
+                                    </div>
+                                    <div class="card-footer-group">
+                                        <button class="btn btn-outline btn-sm" onclick="triggerReplaceImage(${wIdx}, ${activeIdx})">
+                                            Reemplazar imagen
+                                        </button>
+                                        <button class="btn btn-outline btn-sm" onclick="triggerAddImagesForWork(${wIdx})">
+                                            + Cargar más imágenes
+                                        </button>
+                                        <button class="btn btn-danger btn-sm" onclick="deleteCardPhotoOrWork(${wIdx}, ${activeIdx})">
+                                            ${deleteLabel}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                </article>
-            `).join('');
+                    </article>
+                `;
+            }).join('');
         }
 
-        // --- Lógica de Pantalla Completa y Desvanecimiento ---
+        // --- Pantalla Completa y Desvanecimiento ---
         const fsViewer = document.getElementById('fullscreenViewer');
         const fsOverlay = document.getElementById('fsOverlayUI');
 
-        function openFullscreen(index) {
-            currentFsIndex = index;
+        function openFullscreen(workIdx, photoIdx = 0) {
+            currentWorkIndex = workIdx;
+            currentPhotoIndex = photoIdx;
             updateFullscreenContent();
             fsViewer.classList.add('active');
             document.body.style.overflow = 'hidden';
@@ -855,23 +1227,37 @@
         }
 
         function updateFullscreenContent() {
-            const work = works[currentFsIndex];
-            if (!work) return;
+            const work = works[currentWorkIndex];
+            if (!work || !work.images.length) return;
 
-            document.getElementById('fsImage').src = work.image;
+            currentPhotoIndex = Math.max(0, Math.min(currentPhotoIndex, work.images.length - 1));
+            document.getElementById('fsImage').src = work.images[currentPhotoIndex];
             document.getElementById('fsBadgeId').textContent = `ID: ${work.code}`;
             document.getElementById('fsBadgeRole').textContent = work.role;
             document.getElementById('fsBadgeType').textContent = work.type;
             document.getElementById('fsTitle').textContent = work.name;
             document.getElementById('fsEvents').textContent = work.events;
-            document.getElementById('fsCounter').textContent = `${currentFsIndex + 1} / ${works.length}`;
+            document.getElementById('fsCounter').textContent =
+                `Obra ${currentWorkIndex + 1} / ${works.length} · Foto ${currentPhotoIndex + 1} / ${work.images.length}`;
 
             showOverlayAndResetTimer();
         }
 
         function navigateFullscreen(step) {
-            if (works.length <= 1) return;
-            currentFsIndex = (currentFsIndex + step + works.length) % works.length;
+            if (!works.length) return;
+            const currentWork = works[currentWorkIndex];
+            const nextPhoto = currentPhotoIndex + step;
+
+            if (nextPhoto >= 0 && nextPhoto < currentWork.images.length) {
+                currentPhotoIndex = nextPhoto;
+            } else if (step > 0) {
+                currentWorkIndex = (currentWorkIndex + 1) % works.length;
+                currentPhotoIndex = 0;
+            } else {
+                currentWorkIndex = (currentWorkIndex - 1 + works.length) % works.length;
+                currentPhotoIndex = works[currentWorkIndex].images.length - 1;
+            }
+
             updateFullscreenContent();
         }
 
@@ -882,7 +1268,6 @@
 
         function resetInactivityTimer() {
             clearTimeout(inactivityTimer);
-            // Después de 3.5 segundos sin mover el mouse ni presionar teclas, los textos se desvanecen
             inactivityTimer = setTimeout(() => {
                 if (fsViewer.classList.contains('active')) {
                     fsOverlay.classList.add('faded');
@@ -890,7 +1275,6 @@
             }, 3500);
         }
 
-        // Eventos para reactivar textos al mover el mouse o presionar una tecla
         fsViewer.addEventListener('mousemove', () => {
             if (fsViewer.classList.contains('active')) {
                 showOverlayAndResetTimer();
@@ -899,8 +1283,6 @@
 
         document.addEventListener('keydown', (e) => {
             if (!fsViewer.classList.contains('active')) return;
-
-            // Cualquier tecla vuelve a mostrar los textos
             showOverlayAndResetTimer();
 
             if (e.key === 'Escape') {
@@ -912,7 +1294,6 @@
             }
         });
 
-        // Seguridad contra inyección HTML en textos
         function escapeHtml(text) {
             const div = document.createElement('div');
             div.textContent = text;
