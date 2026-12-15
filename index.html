@@ -32,7 +32,7 @@
         header {
             background-color: #ffffff;
             border-bottom: 1px solid var(--border-color);
-            padding: 0.9rem 1.5rem;
+            padding: 0.85rem 1.5rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -58,7 +58,24 @@
         .header-actions {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+        }
+
+        .presenter-select {
+            padding: 0.45rem 0.7rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-main);
+            background-color: #f8fafc;
+            cursor: pointer;
+        }
+
+        .presenter-select:focus {
+            outline: none;
+            border-color: var(--accent);
         }
 
         .counter-badge {
@@ -72,10 +89,10 @@
 
         /* Botones */
         .btn {
-            padding: 0.5rem 1rem;
+            padding: 0.48rem 0.9rem;
             border-radius: 6px;
             border: none;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.18s ease;
@@ -337,6 +354,11 @@
             letter-spacing: 0.02em;
         }
 
+        .badge-presenter {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
         .badge-id {
             background-color: #edf2f7;
             color: #2d3748;
@@ -412,13 +434,13 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1.5rem;
-            padding-bottom: 1rem;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.85rem;
             border-bottom: 1px solid var(--border-color);
         }
 
         .modal-header h2 {
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             color: var(--accent);
         }
 
@@ -428,6 +450,41 @@
             font-size: 1.5rem;
             cursor: pointer;
             color: var(--text-muted);
+        }
+
+        /* Estilos del Instructivo */
+        .guide-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .guide-step {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent);
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .guide-step strong {
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        .guide-note {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 6px;
+            padding: 0.65rem 0.9rem;
+            margin-bottom: 1.25rem;
         }
 
         .form-grid {
@@ -717,24 +774,69 @@
             <p>DDI · Universidad de La Serena</p>
         </div>
         <div class="header-actions">
+            <select class="presenter-select" id="presenterSelect" title="Selecciona el presentador">
+                <option value="Presentador 1">Presentador 1</option>
+                <option value="Presentador 2">Presentador 2</option>
+                <option value="Presentador 3">Presentador 3</option>
+                <option value="Presentador 4">Presentador 4</option>
+                <option value="Presentador 5">Presentador 5</option>
+                <option value="Presentador 6">Presentador 6</option>
+                <option value="Presentador 7">Presentador 7</option>
+                <option value="Presentador 8">Presentador 8</option>
+                <option value="ALL">Todos (8 presentadores)</option>
+            </select>
             <span class="counter-badge" id="workCounter">0 / 15 obras</span>
+            <button class="btn btn-outline" id="openGuideBtn" title="Ver instructivo para compartir desde otro PC">Instructivo</button>
+            <button class="btn btn-outline" id="exportJsonBtn" title="Descargar respaldo de obras en archivo .json">Exportar</button>
+            <button class="btn btn-outline" id="importJsonBtn" title="Cargar obras desde un archivo .json">Importar</button>
             <button class="btn btn-primary" id="openFormBtn">+ Cargar Obra</button>
         </div>
     </header>
 
     <main>
         <div class="empty-state" id="emptyState">
-            <h2>Tablero sin registros cargados</h2>
-            <p>Comienza agregando fotografías y detalles de acontecimientos de las licitaciones u obras en curso (máximo 15 registros).</p>
+            <h2 id="emptyTitle">Tablero sin registros cargados</h2>
+            <p id="emptyDesc">Comienza agregando fotografías y detalles de acontecimientos de las licitaciones u obras en curso (máximo 15 registros por presentador).</p>
             <button class="btn btn-primary" onclick="openCreateModal()">+ Cargar Primera Obra</button>
         </div>
 
         <div class="gallery-grid" id="galleryGrid"></div>
     </main>
 
-    <!-- Inputs ocultos para agregar y reemplazar imágenes -->
+    <!-- Modal Instructivo para compartir desde otro PC -->
+    <div class="modal-overlay" id="guideModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>Cómo preparar y compartir obras desde otro PC</h2>
+                <button class="close-modal" onclick="closeGuideModal()">&times;</button>
+            </div>
+            <ul class="guide-list">
+                <li class="guide-step">
+                    <strong>1. Carga tus obras en tu PC</strong>
+                    Selecciona tu perfil (<strong>Presentador 1</strong> a <strong>Presentador 8</strong>) y registra hasta 15 obras con sus imágenes y acontecimientos. Quedan guardadas en el navegador de ese equipo.
+                </li>
+                <li class="guide-step">
+                    <strong>2. Descarga tu archivo con "Exportar"</strong>
+                    Haz clic en <strong>Exportar</strong> en la barra superior. Se descargará un archivo <code>.json</code> con las obras de tu presentador (o de todos si eliges "Todos"). Llévalo en pendrive, correo o nube al PC de presentación.
+                </li>
+                <li class="guide-step">
+                    <strong>3. Súbelo en el PC de presentación con "Importar"</strong>
+                    En el PC donde se realizará la exposición, abre el tablero, haz clic en <strong>Importar</strong> y selecciona el archivo <code>.json</code>. Las obras se incorporarán automáticamente al presentador correspondiente.
+                </li>
+            </ul>
+            <div class="guide-note">
+                <strong>Tip en pantalla completa:</strong> Al hacer clic en una imagen se abre a pantalla completa con los textos encima; tras 3,5 segundos sin mover el mouse ni tocar teclas los textos se desvanecen y vuelven a aparecer al mover el mouse o presionar cualquier tecla.
+            </div>
+            <div style="display: flex; justify-content: flex-end;">
+                <button type="button" class="btn btn-primary" onclick="closeGuideModal()">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inputs ocultos para imágenes y respaldo JSON -->
     <input type="file" id="addMoreImagesInput" accept="image/*" multiple style="display:none">
     <input type="file" id="replaceImageInput" accept="image/*" style="display:none">
+    <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none">
 
     <!-- Modal Crear / Editar Obra -->
     <div class="modal-overlay" id="formModal">
@@ -745,14 +847,28 @@
             </div>
             <form id="workForm">
                 <div class="form-grid">
-                    <div class="form-group full-width">
-                        <label for="workName">Nombre de la Obra *</label>
-                        <input type="text" id="workName" required placeholder="Ej: Reposición Cubierta Facultad de Ingeniería">
+                    <div class="form-group">
+                        <label for="workPresenter">Presentador *</label>
+                        <select id="workPresenter" required>
+                            <option value="Presentador 1">Presentador 1</option>
+                            <option value="Presentador 2">Presentador 2</option>
+                            <option value="Presentador 3">Presentador 3</option>
+                            <option value="Presentador 4">Presentador 4</option>
+                            <option value="Presentador 5">Presentador 5</option>
+                            <option value="Presentador 6">Presentador 6</option>
+                            <option value="Presentador 7">Presentador 7</option>
+                            <option value="Presentador 8">Presentador 8</option>
+                        </select>
                     </div>
 
                     <div class="form-group">
                         <label for="workId">ID de la Obra / Licitación *</label>
                         <input type="text" id="workId" required placeholder="Ej: 1234-56-LE26 o ID-01">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="workName">Nombre de la Obra *</label>
+                        <input type="text" id="workName" required placeholder="Ej: Reposición Cubierta Facultad de Ingeniería">
                     </div>
 
                     <div class="form-group">
@@ -763,7 +879,7 @@
                         </select>
                     </div>
 
-                    <div class="form-group full-width">
+                    <div class="form-group">
                         <label for="workType">Tipo de Proceso / Obra *</label>
                         <select id="workType" required>
                             <option value="LE (Licitación Pública < 1.000 UTM)">LE (Licitación Pública &lt; 1.000 UTM)</option>
@@ -810,13 +926,13 @@
                     &larr; Volver a la galería de obras
                 </button>
                 <div class="fs-top-actions">
-                    <button class="btn-fs-action" onclick="openEditModal(currentWorkIndex)">
+                    <button class="btn-fs-action" onclick="openEditModalByWorkId(getVisibleWorks()[currentFsVisibleIndex]?.id)">
                         Editar texto
                     </button>
-                    <button class="btn-fs-action" onclick="triggerReplaceImage(currentWorkIndex, currentPhotoIndex)">
+                    <button class="btn-fs-action" onclick="triggerReplaceImageByWorkId(getVisibleWorks()[currentFsVisibleIndex]?.id, currentPhotoIndex)">
                         Reemplazar imagen
                     </button>
-                    <button class="btn-fs-action" onclick="triggerAddImagesForWork(currentWorkIndex)">
+                    <button class="btn-fs-action" onclick="triggerAddImagesByWorkId(getVisibleWorks()[currentFsVisibleIndex]?.id)">
                         + Cargar más imágenes
                     </button>
                     <button class="btn-fs-danger" onclick="deleteCurrentFullscreenPhoto()">
@@ -832,6 +948,7 @@
             <div class="fs-bottom-caption">
                 <div class="fs-caption-inner">
                     <div class="fs-badges">
+                        <span class="fs-badge" id="fsBadgePresenter"></span>
                         <span class="fs-badge" id="fsBadgeId"></span>
                         <span class="fs-badge" id="fsBadgeRole"></span>
                         <span class="fs-badge" id="fsBadgeType"></span>
@@ -844,32 +961,81 @@
     </div>
 
     <script>
-        const MAX_WORKS = 15;
-        const STORAGE_KEY = 'ddi_uls_obras_v2';
+        const MAX_WORKS_PER_PRESENTER = 15;
+        const PRESENTERS = [
+            'Presentador 1', 'Presentador 2', 'Presentador 3', 'Presentador 4',
+            'Presentador 5', 'Presentador 6', 'Presentador 7', 'Presentador 8'
+        ];
+        const STORAGE_KEY = 'ddi_uls_obras_v4';
+        const GUIDE_SEEN_KEY = 'ddi_uls_guide_seen_v1';
+
         let works = [];
+        let selectedPresenter = 'Presentador 1';
         let cardActivePhoto = {};
-        let currentWorkIndex = 0;
+        let currentFsVisibleIndex = 0;
         let currentPhotoIndex = 0;
-        let editingWorkIndex = null;
-        let pendingAddWorkIndex = null;
+        let editingWorkId = null;
+        let pendingAddWorkId = null;
         let pendingReplaceTarget = null;
-        let draggedWorkIndex = null;
+        let draggedWorkId = null;
         let inactivityTimer = null;
         let draftImages = [];
 
+        function normalizePresenter(rawVal) {
+            if (PRESENTERS.includes(rawVal)) return rawVal;
+            const match = String(rawVal || '').match(/(\d+)/);
+            if (match) {
+                const n = parseInt(match[1], 10);
+                if (n >= 1 && n <= PRESENTERS.length) return `Presentador ${n}`;
+            }
+            return 'Presentador 1';
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             loadFromStorage();
+            const selectEl = document.getElementById('presenterSelect');
+            selectEl.value = selectedPresenter;
+            selectEl.addEventListener('change', (e) => {
+                selectedPresenter = e.target.value;
+                renderGallery();
+            });
             renderGallery();
+
+            if (!localStorage.getItem(GUIDE_SEEN_KEY)) {
+                openGuideModal();
+            }
         });
 
+        // Modal Instructivo
+        const guideModal = document.getElementById('guideModal');
+        document.getElementById('openGuideBtn').addEventListener('click', openGuideModal);
+
+        function openGuideModal() {
+            guideModal.classList.add('active');
+        }
+
+        function closeGuideModal() {
+            localStorage.setItem(GUIDE_SEEN_KEY, '1');
+            guideModal.classList.remove('active');
+        }
+
         function loadFromStorage() {
-            const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ddi_uls_obras_v1');
+            const saved = localStorage.getItem(STORAGE_KEY)
+                || localStorage.getItem('ddi_uls_obras_v3')
+                || localStorage.getItem('ddi_uls_obras_v2')
+                || localStorage.getItem('ddi_uls_obras_v1');
             if (!saved) return;
             try {
                 const parsed = JSON.parse(saved);
                 if (Array.isArray(parsed)) {
-                    works = parsed.map(w => ({
-                        ...w,
+                    works = parsed.map((w, idx) => ({
+                        id: w.id || Date.now() + idx,
+                        presenter: normalizePresenter(w.presenter || w.inspector),
+                        name: w.name || '',
+                        code: w.code || '',
+                        role: w.role || 'Gestión',
+                        type: w.type || 'LE (Licitación Pública < 1.000 UTM)',
+                        events: w.events || '',
                         images: Array.isArray(w.images) ? w.images : (w.image ? [w.image] : [])
                     })).filter(w => w.images.length > 0);
                 }
@@ -888,44 +1054,127 @@
             }
         }
 
+        function getVisibleWorks() {
+            if (selectedPresenter === 'ALL') return works;
+            return works.filter(w => w.presenter === selectedPresenter);
+        }
+
+        function getPresenterWorkCount(presenterName) {
+            return works.filter(w => w.presenter === presenterName).length;
+        }
+
+        function findWorkIndexById(workId) {
+            return works.findIndex(w => w.id === workId);
+        }
+
+        // Exportar e Importar respaldo JSON para compartir desde otro PC
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+            const dataToExport = selectedPresenter === 'ALL' ? works : getVisibleWorks();
+            const label = selectedPresenter === 'ALL'
+                ? 'todos_presentadores'
+                : selectedPresenter.toLowerCase().replace(/\s+/g, '_');
+            const blob = new Blob([JSON.stringify(dataToExport, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `obras_${label}_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        const importJsonInput = document.getElementById('importJsonInput');
+        document.getElementById('importJsonBtn').addEventListener('click', () => {
+            importJsonInput.value = '';
+            importJsonInput.click();
+        });
+
+        importJsonInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const imported = JSON.parse(text);
+                if (!Array.isArray(imported)) {
+                    alert('El archivo JSON no tiene un formato válido.');
+                    return;
+                }
+
+                const prevWorks = [...works];
+                let addedCount = 0;
+
+                for (const raw of imported) {
+                    const pres = normalizePresenter(raw.presenter || raw.inspector);
+                    if (getPresenterWorkCount(pres) >= MAX_WORKS_PER_PRESENTER) continue;
+                    const imgs = Array.isArray(raw.images) ? raw.images : (raw.image ? [raw.image] : []);
+                    if (!imgs.length) continue;
+
+                    works.push({
+                        id: Date.now() + Math.floor(Math.random() * 100000) + addedCount,
+                        presenter: pres,
+                        name: String(raw.name || '').trim(),
+                        code: String(raw.code || '').trim(),
+                        role: raw.role || 'Gestión',
+                        type: raw.type || 'LE (Licitación Pública < 1.000 UTM)',
+                        events: String(raw.events || '').trim(),
+                        images: imgs
+                    });
+                    addedCount++;
+                }
+
+                if (!saveToStorage()) {
+                    works = prevWorks;
+                    return;
+                }
+                renderGallery();
+                alert(`Se importaron ${addedCount} obra(s).`);
+            } catch (err) {
+                alert('No se pudo leer el archivo JSON.');
+            }
+        });
+
         // Reordenar tarjetas con botones o arrastrar y soltar
-        function moveWorkOrder(fromIdx, toIdx) {
-            if (
-                fromIdx < 0 || fromIdx >= works.length ||
-                toIdx < 0 || toIdx >= works.length ||
-                fromIdx === toIdx
-            ) return;
+        function moveWorkOrderById(workId, direction) {
+            const currentGlobalIdx = findWorkIndexById(workId);
+            if (currentGlobalIdx === -1) return;
 
-            const activeWorkId = works[currentWorkIndex] ? works[currentWorkIndex].id : null;
-            const [moved] = works.splice(fromIdx, 1);
-            works.splice(toIdx, 0, moved);
+            if (selectedPresenter === 'ALL') {
+                const targetGlobalIdx = currentGlobalIdx + direction;
+                if (targetGlobalIdx < 0 || targetGlobalIdx >= works.length) return;
+                const [moved] = works.splice(currentGlobalIdx, 1);
+                works.splice(targetGlobalIdx, 0, moved);
+            } else {
+                const presIndices = [];
+                works.forEach((w, i) => {
+                    if (w.presenter === selectedPresenter) presIndices.push(i);
+                });
+                const posInPres = presIndices.indexOf(currentGlobalIdx);
+                const targetPosInPres = posInPres + direction;
+                if (targetPosInPres < 0 || targetPosInPres >= presIndices.length) return;
 
-            if (!saveToStorage()) {
-                const [revert] = works.splice(toIdx, 1);
-                works.splice(fromIdx, 0, revert);
-                return;
+                const targetGlobalIdx = presIndices[targetPosInPres];
+                const [moved] = works.splice(currentGlobalIdx, 1);
+                works.splice(targetGlobalIdx, 0, moved);
             }
 
-            if (activeWorkId !== null) {
-                const newIdx = works.findIndex(w => w.id === activeWorkId);
-                if (newIdx !== -1) currentWorkIndex = newIdx;
+            if (!saveToStorage()) {
+                loadFromStorage();
+                return;
             }
             renderGallery();
         }
 
-        function handleDragStart(e, index) {
-            draggedWorkIndex = index;
+        function handleDragStart(e, workId) {
+            draggedWorkId = workId;
             e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', String(index));
+            e.dataTransfer.setData('text/plain', String(workId));
             e.currentTarget.classList.add('dragging');
         }
 
         function handleDragOver(e) {
             e.preventDefault();
             e.dataTransfer.dropEffect = 'move';
-            const card = e.currentTarget;
-            if (!card.classList.contains('drag-over')) {
-                card.classList.add('drag-over');
+            if (!e.currentTarget.classList.contains('drag-over')) {
+                e.currentTarget.classList.add('drag-over');
             }
         }
 
@@ -933,20 +1182,29 @@
             e.currentTarget.classList.remove('drag-over');
         }
 
-        function handleDrop(e, targetIndex) {
+        function handleDrop(e, targetWorkId) {
             e.preventDefault();
             e.currentTarget.classList.remove('drag-over');
-            const fromIdx = draggedWorkIndex !== null
-                ? draggedWorkIndex
-                : parseInt(e.dataTransfer.getData('text/plain'), 10);
-            draggedWorkIndex = null;
-            if (!Number.isNaN(fromIdx)) {
-                moveWorkOrder(fromIdx, targetIndex);
+            const fromId = draggedWorkId !== null ? draggedWorkId : Number(e.dataTransfer.getData('text/plain'));
+            draggedWorkId = null;
+            if (!fromId || fromId === targetWorkId) return;
+
+            const fromGlobal = findWorkIndexById(fromId);
+            const toGlobal = findWorkIndexById(targetWorkId);
+            if (fromGlobal === -1 || toGlobal === -1) return;
+
+            const [moved] = works.splice(fromGlobal, 1);
+            works.splice(toGlobal, 0, moved);
+
+            if (!saveToStorage()) {
+                loadFromStorage();
+                return;
             }
+            renderGallery();
         }
 
-        function handleDragEnd(e) {
-            draggedWorkIndex = null;
+        function handleDragEnd() {
+            draggedWorkId = null;
             document.querySelectorAll('.work-card').forEach(el => {
                 el.classList.remove('dragging', 'drag-over');
             });
@@ -1004,31 +1262,35 @@
         openFormBtn.addEventListener('click', openCreateModal);
 
         function openCreateModal() {
-            if (works.length >= MAX_WORKS) {
-                alert(`Se ha alcanzado el límite máximo de ${MAX_WORKS} obras.`);
+            const targetPresenter = selectedPresenter === 'ALL' ? 'Presentador 1' : selectedPresenter;
+            if (getPresenterWorkCount(targetPresenter) >= MAX_WORKS_PER_PRESENTER) {
+                alert(`${targetPresenter} ya alcanzó el límite máximo de ${MAX_WORKS_PER_PRESENTER} obras.`);
                 return;
             }
-            editingWorkIndex = null;
+            editingWorkId = null;
             document.getElementById('formModalTitle').textContent = 'Registrar Nueva Obra o Proceso';
             document.getElementById('submitFormBtn').textContent = 'Publicar en Tablero';
             document.getElementById('createImagesGroup').style.display = 'block';
             document.getElementById('workImages').required = true;
             document.getElementById('workForm').reset();
+            document.getElementById('workPresenter').value = targetPresenter;
             document.getElementById('imagePreviewGrid').innerHTML = '';
             document.getElementById('fileLabelText').textContent = 'Haz clic para seleccionar una o más imágenes (JPG, PNG, WEBP)';
             draftImages = [];
             modal.classList.add('active');
         }
 
-        function openEditModal(workIdx) {
-            const work = works[workIdx];
-            if (!work) return;
-            editingWorkIndex = workIdx;
+        function openEditModalByWorkId(workId) {
+            const idx = findWorkIndexById(workId);
+            if (idx === -1) return;
+            const work = works[idx];
+            editingWorkId = workId;
             document.getElementById('formModalTitle').textContent = 'Editar Texto de la Obra';
             document.getElementById('submitFormBtn').textContent = 'Guardar Cambios';
             document.getElementById('createImagesGroup').style.display = 'none';
             document.getElementById('workImages').required = false;
 
+            document.getElementById('workPresenter').value = work.presenter;
             document.getElementById('workName').value = work.name;
             document.getElementById('workId').value = work.code;
             document.getElementById('workRole').value = work.role;
@@ -1039,7 +1301,7 @@
         }
 
         function closeModal() {
-            editingWorkIndex = null;
+            editingWorkId = null;
             modal.classList.remove('active');
         }
 
@@ -1058,16 +1320,23 @@
         document.getElementById('workForm').addEventListener('submit', function(e) {
             e.preventDefault();
 
+            const presenter = document.getElementById('workPresenter').value;
             const name = document.getElementById('workName').value.trim();
             const code = document.getElementById('workId').value.trim();
             const role = document.getElementById('workRole').value;
             const type = document.getElementById('workType').value;
             const events = document.getElementById('workEvents').value.trim();
 
-            if (editingWorkIndex !== null) {
-                const target = works[editingWorkIndex];
-                if (!target) return;
+            if (editingWorkId !== null) {
+                const idx = findWorkIndexById(editingWorkId);
+                if (idx === -1) return;
+                const target = works[idx];
+                if (target.presenter !== presenter && getPresenterWorkCount(presenter) >= MAX_WORKS_PER_PRESENTER) {
+                    alert(`${presenter} ya tiene el máximo de ${MAX_WORKS_PER_PRESENTER} obras.`);
+                    return;
+                }
                 const backup = { ...target };
+                target.presenter = presenter;
                 target.name = name;
                 target.code = code;
                 target.role = role;
@@ -1075,14 +1344,19 @@
                 target.events = events;
 
                 if (!saveToStorage()) {
-                    works[editingWorkIndex] = backup;
+                    works[idx] = backup;
                     return;
                 }
                 renderGallery();
-                if (fsViewer.classList.contains('active') && currentWorkIndex === editingWorkIndex) {
+                if (fsViewer.classList.contains('active')) {
                     updateFullscreenContent();
                 }
                 closeModal();
+                return;
+            }
+
+            if (getPresenterWorkCount(presenter) >= MAX_WORKS_PER_PRESENTER) {
+                alert(`${presenter} ya alcanzó el límite máximo de ${MAX_WORKS_PER_PRESENTER} obras.`);
                 return;
             }
 
@@ -1093,6 +1367,7 @@
 
             const newWork = {
                 id: Date.now(),
+                presenter,
                 name,
                 code,
                 role,
@@ -1106,6 +1381,10 @@
                 works.pop();
                 return;
             }
+            if (selectedPresenter !== 'ALL' && selectedPresenter !== presenter) {
+                selectedPresenter = presenter;
+                document.getElementById('presenterSelect').value = presenter;
+            }
             renderGallery();
             closeModal();
         });
@@ -1113,17 +1392,18 @@
         // Cargar más imágenes a una obra
         const addMoreInput = document.getElementById('addMoreImagesInput');
 
-        function triggerAddImagesForWork(workIdx) {
-            if (workIdx < 0 || workIdx >= works.length) return;
-            pendingAddWorkIndex = workIdx;
+        function triggerAddImagesByWorkId(workId) {
+            if (findWorkIndexById(workId) === -1) return;
+            pendingAddWorkId = workId;
             addMoreInput.value = '';
             addMoreInput.click();
         }
 
         addMoreInput.addEventListener('change', async function(e) {
-            if (!e.target.files.length || pendingAddWorkIndex === null) return;
-            const targetWork = works[pendingAddWorkIndex];
-            if (!targetWork) return;
+            if (!e.target.files.length || pendingAddWorkId === null) return;
+            const idx = findWorkIndexById(pendingAddWorkId);
+            if (idx === -1) return;
+            const targetWork = works[idx];
 
             const added = await processFilesList(e.target.files);
             if (!added.length) return;
@@ -1133,38 +1413,46 @@
 
             if (!saveToStorage()) {
                 targetWork.images.length = prevLen;
-                pendingAddWorkIndex = null;
+                pendingAddWorkId = null;
                 return;
             }
 
             cardActivePhoto[targetWork.id] = prevLen;
             renderGallery();
 
-            if (fsViewer.classList.contains('active') && currentWorkIndex === pendingAddWorkIndex) {
-                currentPhotoIndex = prevLen;
-                updateFullscreenContent();
+            if (fsViewer.classList.contains('active')) {
+                const visible = getVisibleWorks();
+                const vIdx = visible.findIndex(w => w.id === targetWork.id);
+                if (vIdx !== -1 && vIdx === currentFsVisibleIndex) {
+                    currentPhotoIndex = prevLen;
+                    updateFullscreenContent();
+                }
             }
 
-            pendingAddWorkIndex = null;
+            pendingAddWorkId = null;
         });
 
         // Reemplazar imagen activa
         const replaceInput = document.getElementById('replaceImageInput');
 
-        function triggerReplaceImage(workIdx, photoIdx) {
-            const work = works[workIdx];
-            if (!work || !work.images.length) return;
+        function triggerReplaceImageByWorkId(workId, photoIdx) {
+            const idx = findWorkIndexById(workId);
+            if (idx === -1) return;
+            const work = works[idx];
+            if (!work.images.length) return;
             const safePhotoIdx = Math.max(0, Math.min(photoIdx, work.images.length - 1));
-            pendingReplaceTarget = { workIdx, photoIdx: safePhotoIdx };
+            pendingReplaceTarget = { workId, photoIdx: safePhotoIdx };
             replaceInput.value = '';
             replaceInput.click();
         }
 
         replaceInput.addEventListener('change', async function(e) {
             if (!e.target.files.length || !pendingReplaceTarget) return;
-            const { workIdx, photoIdx } = pendingReplaceTarget;
-            const targetWork = works[workIdx];
-            if (!targetWork || !targetWork.images[photoIdx]) return;
+            const { workId, photoIdx } = pendingReplaceTarget;
+            const idx = findWorkIndexById(workId);
+            if (idx === -1) return;
+            const targetWork = works[idx];
+            if (!targetWork.images[photoIdx]) return;
 
             const processed = await processFilesList(e.target.files);
             if (!processed.length) return;
@@ -1181,9 +1469,13 @@
             cardActivePhoto[targetWork.id] = photoIdx;
             renderGallery();
 
-            if (fsViewer.classList.contains('active') && currentWorkIndex === workIdx) {
-                currentPhotoIndex = photoIdx;
-                updateFullscreenContent();
+            if (fsViewer.classList.contains('active')) {
+                const visible = getVisibleWorks();
+                const vIdx = visible.findIndex(w => w.id === targetWork.id);
+                if (vIdx !== -1 && vIdx === currentFsVisibleIndex) {
+                    currentPhotoIndex = photoIdx;
+                    updateFullscreenContent();
+                }
             }
 
             pendingReplaceTarget = null;
@@ -1194,18 +1486,19 @@
             renderGallery();
         }
 
-        function deleteWork(id) {
+        function deleteWorkById(workId) {
             if (confirm('¿Deseas eliminar esta obra completa del tablero?')) {
-                works = works.filter(w => w.id !== id);
-                delete cardActivePhoto[id];
+                works = works.filter(w => w.id !== workId);
+                delete cardActivePhoto[workId];
                 saveToStorage();
                 renderGallery();
             }
         }
 
-        function deleteCardPhotoOrWork(workIdx, photoIdx) {
-            const work = works[workIdx];
-            if (!work) return;
+        function deleteCardPhotoOrWorkById(workId, photoIdx) {
+            const idx = findWorkIndexById(workId);
+            if (idx === -1) return;
+            const work = works[idx];
 
             if (work.images.length > 1) {
                 if (!confirm('¿Deseas eliminar la imagen seleccionada de esta obra?')) return;
@@ -1215,18 +1508,17 @@
                     work.images = prevImages;
                     return;
                 }
-                const nextIdx = Math.min(photoIdx, work.images.length - 1);
-                cardActivePhoto[work.id] = nextIdx;
+                cardActivePhoto[work.id] = Math.min(photoIdx, work.images.length - 1);
                 renderGallery();
-                return nextIdx;
+                return;
             }
 
-            deleteWork(work.id);
-            return null;
+            deleteWorkById(work.id);
         }
 
         function deleteCurrentFullscreenPhoto() {
-            const work = works[currentWorkIndex];
+            const visible = getVisibleWorks();
+            const work = visible[currentFsVisibleIndex];
             if (!work) return;
 
             if (work.images.length > 1) {
@@ -1246,16 +1538,17 @@
 
             if (!confirm('Esta es la única imagen de la obra. ¿Deseas eliminar la obra completa del tablero?')) return;
             const removedId = work.id;
-            works.splice(currentWorkIndex, 1);
+            works = works.filter(w => w.id !== removedId);
             delete cardActivePhoto[removedId];
             saveToStorage();
             renderGallery();
 
-            if (!works.length) {
+            const remaining = getVisibleWorks();
+            if (!remaining.length) {
                 closeFullscreen();
                 return;
             }
-            currentWorkIndex = currentWorkIndex % works.length;
+            currentFsVisibleIndex = currentFsVisibleIndex % remaining.length;
             currentPhotoIndex = 0;
             updateFullscreenContent();
         }
@@ -1264,18 +1557,30 @@
             const grid = document.getElementById('galleryGrid');
             const emptyState = document.getElementById('emptyState');
             const counter = document.getElementById('workCounter');
+            const visible = getVisibleWorks();
 
-            counter.textContent = `${works.length} / ${MAX_WORKS} obras`;
-            openFormBtn.disabled = works.length >= MAX_WORKS;
+            if (selectedPresenter === 'ALL') {
+                counter.textContent = `${works.length} / ${MAX_WORKS_PER_PRESENTER * PRESENTERS.length} obras (8 pres.)`;
+                openFormBtn.disabled = PRESENTERS.every(p => getPresenterWorkCount(p) >= MAX_WORKS_PER_PRESENTER);
+            } else {
+                counter.textContent = `${visible.length} / ${MAX_WORKS_PER_PRESENTER} obras (${selectedPresenter})`;
+                openFormBtn.disabled = visible.length >= MAX_WORKS_PER_PRESENTER;
+            }
 
-            if (works.length === 0) {
+            if (visible.length === 0) {
                 emptyState.style.display = 'block';
+                document.getElementById('emptyTitle').textContent = selectedPresenter === 'ALL'
+                    ? 'Tablero sin registros cargados'
+                    : `Sin obras cargadas para ${selectedPresenter}`;
+                document.getElementById('emptyDesc').textContent = selectedPresenter === 'ALL'
+                    ? 'Comienza agregando fotografías y detalles de acontecimientos (máximo 15 registros por presentador).'
+                    : `Agrega las obras correspondientes a ${selectedPresenter} (máximo ${MAX_WORKS_PER_PRESENTER} registros).`;
                 grid.innerHTML = '';
                 return;
             }
 
             emptyState.style.display = 'none';
-            grid.innerHTML = works.map((work, wIdx) => {
+            grid.innerHTML = visible.map((work, vIdx) => {
                 const activeIdx = Math.min(cardActivePhoto[work.id] || 0, work.images.length - 1);
                 const mainImg = work.images[activeIdx];
                 const thumbsHtml = work.images.length > 1
@@ -1290,25 +1595,25 @@
                     : '';
 
                 const deleteLabel = work.images.length > 1 ? 'Eliminar foto' : 'Eliminar obra';
-                const isFirst = wIdx === 0;
-                const isLast = wIdx === works.length - 1;
+                const isFirst = vIdx === 0;
+                const isLast = vIdx === visible.length - 1;
 
                 return `
                     <article class="work-card"
                              draggable="true"
-                             ondragstart="handleDragStart(event, ${wIdx})"
+                             ondragstart="handleDragStart(event, ${work.id})"
                              ondragover="handleDragOver(event)"
                              ondragleave="handleDragLeave(event)"
-                             ondrop="handleDrop(event, ${wIdx})"
+                             ondrop="handleDrop(event, ${work.id})"
                              ondragend="handleDragEnd(event)">
                         <div class="card-order-bar" title="Arrastra para reordenar o usa las flechas">
-                            <span class="order-index">#${wIdx + 1} · Arrastrar</span>
+                            <span class="order-index">#${vIdx + 1} · Arrastrar</span>
                             <div class="order-btns">
-                                <button type="button" class="btn-order" ${isFirst ? 'disabled' : ''} onclick="moveWorkOrder(${wIdx}, ${wIdx - 1})" title="Mover antes">&larr;</button>
-                                <button type="button" class="btn-order" ${isLast ? 'disabled' : ''} onclick="moveWorkOrder(${wIdx}, ${wIdx + 1})" title="Mover después">&rarr;</button>
+                                <button type="button" class="btn-order" ${isFirst ? 'disabled' : ''} onclick="moveWorkOrderById(${work.id}, -1)" title="Mover antes">&larr;</button>
+                                <button type="button" class="btn-order" ${isLast ? 'disabled' : ''} onclick="moveWorkOrderById(${work.id}, 1)" title="Mover después">&rarr;</button>
                             </div>
                         </div>
-                        <div class="card-image-wrapper" onclick="openFullscreen(${wIdx}, ${activeIdx})">
+                        <div class="card-image-wrapper" onclick="openFullscreen(${vIdx}, ${activeIdx})">
                             <img src="${mainImg}" alt="${escapeHtml(work.name)}">
                             <span class="photo-count-pill">${activeIdx + 1} / ${work.images.length}</span>
                             <span class="fullscreen-hint">Pantalla completa</span>
@@ -1316,6 +1621,7 @@
                         ${thumbsHtml}
                         <div class="card-content">
                             <div class="badges-row">
+                                <span class="badge badge-presenter">${escapeHtml(work.presenter)}</span>
                                 <span class="badge badge-id">ID: ${escapeHtml(work.code)}</span>
                                 <span class="badge badge-role">${escapeHtml(work.role)}</span>
                                 <span class="badge badge-type">${escapeHtml(work.type)}</span>
@@ -1323,19 +1629,19 @@
                             <h3 class="card-title">${escapeHtml(work.name)}</h3>
                             <p class="card-events">${escapeHtml(work.events)}</p>
                             <div class="card-footer">
-                                <button class="btn btn-outline btn-xs" onclick="openFullscreen(${wIdx}, ${activeIdx})">
+                                <button class="btn btn-outline btn-xs" onclick="openFullscreen(${vIdx}, ${activeIdx})">
                                     Pantalla completa
                                 </button>
-                                <button class="btn btn-outline btn-xs" onclick="openEditModal(${wIdx})">
+                                <button class="btn btn-outline btn-xs" onclick="openEditModalByWorkId(${work.id})">
                                     Editar texto
                                 </button>
-                                <button class="btn btn-outline btn-xs" onclick="triggerReplaceImage(${wIdx}, ${activeIdx})">
+                                <button class="btn btn-outline btn-xs" onclick="triggerReplaceImageByWorkId(${work.id}, ${activeIdx})">
                                     Reemplazar imagen
                                 </button>
-                                <button class="btn btn-outline btn-xs" onclick="triggerAddImagesForWork(${wIdx})">
+                                <button class="btn btn-outline btn-xs" onclick="triggerAddImagesByWorkId(${work.id})">
                                     + Cargar más imágenes
                                 </button>
-                                <button class="btn btn-danger btn-xs" onclick="deleteCardPhotoOrWork(${wIdx}, ${activeIdx})">
+                                <button class="btn btn-danger btn-xs" onclick="deleteCardPhotoOrWorkById(${work.id}, ${activeIdx})">
                                     ${deleteLabel}
                                 </button>
                             </div>
@@ -1369,8 +1675,8 @@
             }
         }
 
-        function openFullscreen(workIdx, photoIdx = 0) {
-            currentWorkIndex = workIdx;
+        function openFullscreen(visibleIdx, photoIdx = 0) {
+            currentFsVisibleIndex = visibleIdx;
             currentPhotoIndex = photoIdx;
             updateFullscreenContent();
             fsViewer.classList.add('active');
@@ -1395,35 +1701,38 @@
         });
 
         function updateFullscreenContent() {
-            const work = works[currentWorkIndex];
+            const visible = getVisibleWorks();
+            const work = visible[currentFsVisibleIndex];
             if (!work || !work.images.length) return;
 
             currentPhotoIndex = Math.max(0, Math.min(currentPhotoIndex, work.images.length - 1));
             document.getElementById('fsImage').src = work.images[currentPhotoIndex];
+            document.getElementById('fsBadgePresenter').textContent = work.presenter;
             document.getElementById('fsBadgeId').textContent = `ID: ${work.code}`;
             document.getElementById('fsBadgeRole').textContent = work.role;
             document.getElementById('fsBadgeType').textContent = work.type;
             document.getElementById('fsTitle').textContent = work.name;
             document.getElementById('fsEvents').textContent = work.events;
             document.getElementById('fsCounter').textContent =
-                `Obra ${currentWorkIndex + 1} / ${works.length} · Foto ${currentPhotoIndex + 1} / ${work.images.length}`;
+                `Obra ${currentFsVisibleIndex + 1} / ${visible.length} · Foto ${currentPhotoIndex + 1} / ${work.images.length}`;
 
             showOverlayAndResetTimer();
         }
 
         function navigateFullscreen(step) {
-            if (!works.length) return;
-            const currentWork = works[currentWorkIndex];
+            const visible = getVisibleWorks();
+            if (!visible.length) return;
+            const currentWork = visible[currentFsVisibleIndex];
             const nextPhoto = currentPhotoIndex + step;
 
             if (nextPhoto >= 0 && nextPhoto < currentWork.images.length) {
                 currentPhotoIndex = nextPhoto;
             } else if (step > 0) {
-                currentWorkIndex = (currentWorkIndex + 1) % works.length;
+                currentFsVisibleIndex = (currentFsVisibleIndex + 1) % visible.length;
                 currentPhotoIndex = 0;
             } else {
-                currentWorkIndex = (currentWorkIndex - 1 + works.length) % works.length;
-                currentPhotoIndex = works[currentWorkIndex].images.length - 1;
+                currentFsVisibleIndex = (currentFsVisibleIndex - 1 + visible.length) % visible.length;
+                currentPhotoIndex = visible[currentFsVisibleIndex].images.length - 1;
             }
 
             updateFullscreenContent();
