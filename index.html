@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de procesos de licitaciones y obras de la DDI de la ULS</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-main: #1a202c;
+            --text-muted: #4a5568;
+            --accent: #003366; /* Azul institucional sobrio */
+            --accent-hover: #002244;
+            --border-color: #e2e8f0;
+            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* Encabezado */
+        header {
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-title h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: -0.02em;
+        }
+
+        .header-title p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .counter-badge {
+            background: #f1f5f9;
+            color: var(--text-main);
+            padding: 0.4rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Botones */
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            background-color: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            background-color: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-outline:hover {
+            background-color: #f8fafc;
+        }
+
+        .btn-danger {
+            background-color: transparent;
+            color: #e53e3e;
+            font-size: 0.8rem;
+            padding: 0.3rem 0.6rem;
+        }
+
+        .btn-danger:hover {
+            background-color: #fff5f5;
+        }
+
+        /* Contenedor Principal */
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem;
+        }
+
+        /* Estado Vacío */
+        .empty-state {
+            text-align: center;
+            padding: 5rem 1rem;
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            max-width: 600px;
+            margin: 3rem auto;
+        }
+
+        .empty-state h2 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .empty-state p {
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        /* Galería de Obras */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .work-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .work-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-image-wrapper {
+            position: relative;
+            width: 100%;
+            height: 260px;
+            background-color: #f8fafc;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .card-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .work-card:hover .card-image-wrapper img {
+            transform: scale(1.03);
+        }
+
+        .fullscreen-hint {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .card-image-wrapper:hover .fullscreen-hint {
+            opacity: 1;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .badge-id {
+            background-color: #edf2f7;
+            color: #2d3748;
+        }
+
+        .badge-role {
+            background-color: #ebf8ff;
+            color: #2b6cb0;
+        }
+
+        .badge-type {
+            background-color: #f0fff4;
+            color: #276749;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.75rem;
+            line-height: 1.3;
+        }
+
+        .card-events {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            white-space: pre-line;
+            flex-grow: 1;
+            margin-bottom: 1rem;
+        }
+
+        .card-footer {
+            border-top: 1px solid var(--border-color);
+            padding-top: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Modal de Formulario */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(3px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            width: 100%;
+            max-width: 620px;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h2 {
+            font-size: 1.25rem;
+            color: var(--accent);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.15rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            color: var(--text-main);
+        }
+
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            background: #ffffff;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        .file-upload-box {
+            border: 2px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 1.25rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .file-upload-box:hover {
+            border-color: var(--accent);
+        }
+
+        .preview-img {
+            max-height: 160px;
+            margin-top: 0.75rem;
+            border-radius: 6px;
+            display: none;
+            margin-inline: auto;
+        }
+
+        /* Vista Pantalla Completa (Lightbox con desvanecimiento) */
+        .fullscreen-viewer {
+            position: fixed;
+            inset: 0;
+            background-color: #000000;
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .fullscreen-viewer.active {
+            display: flex;
+        }
+
+        .fullscreen-viewer img {
+            width: 100vw;
+            height: 100vh;
+            object-fit: contain;
+            user-select: none;
+        }
+
+        /* Capa de información superpuesta que se desvanece */
+        .fs-overlay-ui {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: opacity 0.8s ease;
+            opacity: 1;
+        }
+
+        .fs-overlay-ui.faded {
+            opacity: 0;
+        }
+
+        .fs-top-bar {
+            padding: 1.5rem 2rem;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: auto;
+        }
+
+        .btn-back-gallery {
+            background: rgba(255, 255, 255, 0.92);
+            color: #0f172a;
+            border: none;
+            padding: 0.65rem 1.25rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: background 0.2s;
+        }
+
+        .btn-back-gallery:hover {
+            background: #ffffff;
+        }
+
+        .fs-slide-counter {
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 0.4rem 0.9rem;
+            border-radius: 20px;
+        }
+
+        /* Controles laterales de navegación */
+        .fs-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .fs-nav-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .fs-prev { left: 1.5rem; }
+        .fs-next { right: 1.5rem; }
+
+        /* Textos protagonistas sobre la imagen */
+        .fs-bottom-caption {
+            padding: 3rem 3.5rem 2.5rem;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.65) 65%, transparent 100%);
+            color: #ffffff;
+            pointer-events: auto;
+        }
+
+        .fs-caption-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .fs-badges {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .fs-badge {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(4px);
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .fs-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            line-height: 1.2;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .fs-description {
+            font-size: 1.15rem;
+            line-height: 1.6;
+            color: #f1f5f9;
+            white-space: pre-line;
+            max-height: 30vh;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .gallery-grid { grid-template-columns: 1fr; }
+            .fs-title { font-size: 1.4rem; }
+            .fs-description { font-size: 1rem; }
+            .fs-bottom-caption { padding: 2rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-title">
+            <h1>Gestión de procesos de licitaciones y obras de la DDI de la ULS</h1>
+            <p>Dirección de Infraestructura · Universidad de La Serena</p>
+        </div>
+        <div class="header-actions">
+            <span class="counter-badge" id="workCounter">0 / 15 obras</span>
+            <button class="btn btn-primary" id="openFormBtn">+ Cargar Obra</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Mensaje inicial cuando no hay obras -->
+        <div class="empty-state" id="emptyState">
+            <h2>Tablero sin registros cargados</h2>
+            <p>Comienza agregando fotografías y detalles de acontecimientos de las licitaciones u obras en curso (máximo 15 registros).</p>
+            <button class="btn btn-primary" onclick="openModal()">+ Cargar Primera Obra</button>
+        </div>
+
+        <!-- Galería de tarjetas -->
+        <div class="gallery-grid" id="galleryGrid"></div>
+    </main>
+
+    <!-- Modal Formulario de Carga -->
+    <div class="modal-overlay" id="formModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>Registrar Nueva Obra o Proceso</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="workForm">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="workName">Nombre de la Obra *</label>
+                        <input type="text" id="workName" required placeholder="Ej: Reposición Cubierta Facultad de Ingeniería">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="workId">ID de la Obra / Licitación *</label>
+                        <input type="text" id="workId" required placeholder="Ej: 1234-56-LE26 o ID-01">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="workRole">Área / Rol *</label>
+                        <select id="workRole" required>
+                            <option value="Gestión">Gestión</option>
+                            <option value="ITO">ITO (Inspección Técnica de Obra)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="workType">Tipo de Proceso / Obra *</label>
+                        <select id="workType" required>
+                            <option value="LE (Licitación Pública < 1.000 UTM)">LE (Licitación Pública &lt; 1.000 UTM)</option>
+                            <option value="LP (Licitación Pública >= 1.000 UTM)">LP (Licitación Pública &ge; 1.000 UTM)</option>
+                            <option value="LR (Licitación Privada)">LR (Licitación Privada)</option>
+                            <option value="LS (Licitación Servicios)">LS (Licitación Servicios)</option>
+                            <option value="Compra Ágil">Compra Ágil</option>
+                            <option value="Trato Directo">Trato Directo</option>
+                            <option value="Convenio Marco">Convenio Marco</option>
+                            <option value="Ejecución Directa / Otro">Ejecución Directa / Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="workEvents">Detalle de los acontecimientos de la obra *</label>
+                        <textarea id="workEvents" required placeholder="Describe hitos relevantes, estado de avance, observaciones técnicas o administrativas..."></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Fotografía de la Obra *</label>
+                        <div class="file-upload-box" onclick="document.getElementById('workImage').click()">
+                            <span id="fileLabelText">Haz clic para seleccionar una imagen (JPG, PNG, WEBP)</span>
+                            <input type="file" id="workImage" accept="image/*" required style="display:none">
+                            <img id="imagePreview" class="preview-img" alt="Vista previa">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Publicar en Tablero</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Visor Pantalla Completa -->
+    <div class="fullscreen-viewer" id="fullscreenViewer">
+        <img id="fsImage" src="" alt="Vista pantalla completa">
+
+        <div class="fs-overlay-ui" id="fsOverlayUI">
+            <!-- Barra superior -->
+            <div class="fs-top-bar">
+                <button class="btn-back-gallery" onclick="closeFullscreen()">
+                    &larr; Volver a la galería de obras
+                </button>
+                <span class="fs-slide-counter" id="fsCounter">1 / 1</span>
+            </div>
+
+            <!-- Flechas anterior / siguiente -->
+            <button class="fs-nav-btn fs-prev" onclick="navigateFullscreen(-1)" title="Anterior (Flecha Izquierda)">&#10094;</button>
+            <button class="fs-nav-btn fs-next" onclick="navigateFullscreen(1)" title="Siguiente (Flecha Derecha)">&#10095;</button>
+
+            <!-- Textos sobre la imagen -->
+            <div class="fs-bottom-caption">
+                <div class="fs-caption-inner">
+                    <div class="fs-badges">
+                        <span class="fs-badge" id="fsBadgeId"></span>
+                        <span class="fs-badge" id="fsBadgeRole"></span>
+                        <span class="fs-badge" id="fsBadgeType"></span>
+                    </div>
+                    <h2 class="fs-title" id="fsTitle"></h2>
+                    <p class="fs-description" id="fsEvents"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const MAX_WORKS = 15;
+        const STORAGE_KEY = 'ddi_uls_obras_v1';
+        let works = [];
+        let currentFsIndex = 0;
+        let inactivityTimer = null;
+        let currentBase64Image = '';
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            renderGallery();
+        });
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    works = JSON.parse(saved);
+                } catch (e) {
+                    works = [];
+                }
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(works));
+            } catch (e) {
+                alert('El almacenamiento local del navegador está lleno debido al tamaño de las imágenes. Intenta con imágenes más livianas.');
+            }
+        }
+
+        // Control Modal Formulario
+        const modal = document.getElementById('formModal');
+        const openFormBtn = document.getElementById('openFormBtn');
+
+        openFormBtn.addEventListener('click', openModal);
+
+        function openModal() {
+            if (works.length >= MAX_WORKS) {
+                alert(`Se ha alcanzado el límite máximo de ${MAX_WORKS} obras.`);
+                return;
+            }
+            document.getElementById('workForm').reset();
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('fileLabelText').textContent = 'Haz clic para seleccionar una imagen (JPG, PNG, WEBP)';
+            currentBase64Image = '';
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+
+        // Compresión y lectura de imagen para optimizar memoria
+        document.getElementById('workImage').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            document.getElementById('fileLabelText').textContent = `Archivo: ${file.name}`;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    // Redimensionar suavemente a max 1600px de ancho para mantener calidad HD sin saturar localStorage
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 1600;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    currentBase64Image = canvas.toDataURL('image/jpeg', 0.82);
+                    const preview = document.getElementById('imagePreview');
+                    preview.src = currentBase64Image;
+                    preview.style.display = 'block';
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Envío del formulario
+        document.getElementById('workForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if (!currentBase64Image) {
+                alert('Por favor selecciona una imagen.');
+                return;
+            }
+
+            const newWork = {
+                id: Date.now(),
+                name: document.getElementById('workName').value.trim(),
+                code: document.getElementById('workId').value.trim(),
+                role: document.getElementById('workRole').value,
+                type: document.getElementById('workType').value,
+                events: document.getElementById('workEvents').value.trim(),
+                image: currentBase64Image
+            };
+
+            works.push(newWork);
+            saveToStorage();
+            renderGallery();
+            closeModal();
+        });
+
+        // Eliminar obra
+        function deleteWork(id) {
+            if (confirm('¿Deseas eliminar esta obra del tablero?')) {
+                works = works.filter(w => w.id !== id);
+                saveToStorage();
+                renderGallery();
+            }
+        }
+
+        // Renderizar Galería
+        function renderGallery() {
+            const grid = document.getElementById('galleryGrid');
+            const emptyState = document.getElementById('emptyState');
+            const counter = document.getElementById('workCounter');
+
+            counter.textContent = `${works.length} / ${MAX_WORKS} obras`;
+            openFormBtn.disabled = works.length >= MAX_WORKS;
+
+            if (works.length === 0) {
+                emptyState.style.display = 'block';
+                grid.innerHTML = '';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            grid.innerHTML = works.map((work, index) => `
+                <article class="work-card">
+                    <div class="card-image-wrapper" onclick="openFullscreen(${index})">
+                        <img src="${work.image}" alt="${escapeHtml(work.name)}">
+                        <span class="fullscreen-hint">Clic para pantalla completa</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="badges-row">
+                            <span class="badge badge-id">ID: ${escapeHtml(work.code)}</span>
+                            <span class="badge badge-role">${escapeHtml(work.role)}</span>
+                            <span class="badge badge-type">${escapeHtml(work.type)}</span>
+                        </div>
+                        <h3 class="card-title">${escapeHtml(work.name)}</h3>
+                        <p class="card-events">${escapeHtml(work.events)}</p>
+                        <div class="card-footer">
+                            <button class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="openFullscreen(${index})">
+                                Ver en pantalla completa
+                            </button>
+                            <button class="btn btn-danger" onclick="deleteWork(${work.id})">Eliminar</button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // --- Lógica de Pantalla Completa y Desvanecimiento ---
+        const fsViewer = document.getElementById('fullscreenViewer');
+        const fsOverlay = document.getElementById('fsOverlayUI');
+
+        function openFullscreen(index) {
+            currentFsIndex = index;
+            updateFullscreenContent();
+            fsViewer.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            resetInactivityTimer();
+        }
+
+        function closeFullscreen() {
+            fsViewer.classList.remove('active');
+            document.body.style.overflow = '';
+            clearTimeout(inactivityTimer);
+        }
+
+        function updateFullscreenContent() {
+            const work = works[currentFsIndex];
+            if (!work) return;
+
+            document.getElementById('fsImage').src = work.image;
+            document.getElementById('fsBadgeId').textContent = `ID: ${work.code}`;
+            document.getElementById('fsBadgeRole').textContent = work.role;
+            document.getElementById('fsBadgeType').textContent = work.type;
+            document.getElementById('fsTitle').textContent = work.name;
+            document.getElementById('fsEvents').textContent = work.events;
+            document.getElementById('fsCounter').textContent = `${currentFsIndex + 1} / ${works.length}`;
+
+            showOverlayAndResetTimer();
+        }
+
+        function navigateFullscreen(step) {
+            if (works.length <= 1) return;
+            currentFsIndex = (currentFsIndex + step + works.length) % works.length;
+            updateFullscreenContent();
+        }
+
+        function showOverlayAndResetTimer() {
+            fsOverlay.classList.remove('faded');
+            resetInactivityTimer();
+        }
+
+        function resetInactivityTimer() {
+            clearTimeout(inactivityTimer);
+            // Después de 3.5 segundos sin mover el mouse ni presionar teclas, los textos se desvanecen
+            inactivityTimer = setTimeout(() => {
+                if (fsViewer.classList.contains('active')) {
+                    fsOverlay.classList.add('faded');
+                }
+            }, 3500);
+        }
+
+        // Eventos para reactivar textos al mover el mouse o presionar una tecla
+        fsViewer.addEventListener('mousemove', () => {
+            if (fsViewer.classList.contains('active')) {
+                showOverlayAndResetTimer();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!fsViewer.classList.contains('active')) return;
+
+            // Cualquier tecla vuelve a mostrar los textos
+            showOverlayAndResetTimer();
+
+            if (e.key === 'Escape') {
+                closeFullscreen();
+            } else if (e.key === 'ArrowRight') {
+                navigateFullscreen(1);
+            } else if (e.key === 'ArrowLeft') {
+                navigateFullscreen(-1);
+            }
+        });
+
+        // Seguridad contra inyección HTML en textos
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
