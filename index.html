@@ -940,13 +940,13 @@
                     &larr; Volver a la galería de obras
                 </button>
                 <div class="fs-top-actions">
-                    <button class="btn-fs-action" onclick="openEditModalByWorkId(getVisibleWorks()[currentFsVisibleIndex]?.id)">
+                    <button class="btn-fs-action" onclick="openEditModalByWorkId(getFullscreenWorks()[currentFsVisibleIndex]?.id)">
                         Editar texto
                     </button>
-                    <button class="btn-fs-action" onclick="triggerReplaceImageByWorkId(getVisibleWorks()[currentFsVisibleIndex]?.id, currentPhotoIndex)">
+                    <button class="btn-fs-action" onclick="triggerReplaceImageByWorkId(getFullscreenWorks()[currentFsVisibleIndex]?.id, currentPhotoIndex)">
                         Reemplazar imagen
                     </button>
-                    <button class="btn-fs-action" onclick="triggerAddImagesByWorkId(getVisibleWorks()[currentFsVisibleIndex]?.id)">
+                    <button class="btn-fs-action" onclick="triggerAddImagesByWorkId(getFullscreenWorks()[currentFsVisibleIndex]?.id)">
                         + Cargar más imágenes
                     </button>
                     <button class="btn-fs-danger" onclick="deleteCurrentFullscreenPhoto()">
@@ -993,6 +993,7 @@
         let presenters = [...DEFAULT_PRESENTERS];
         let works = [];
         let selectedPresenter = DEFAULT_PRESENTERS[0];
+        let fsPresenterLock = null;
         let cardActivePhoto = {};
         let currentFsVisibleIndex = 0;
         let currentPhotoIndex = 0;
@@ -1129,7 +1130,6 @@
                 return val || DEFAULT_PRESENTERS[idx];
             });
 
-            // Actualizar obras existentes que apuntaban al nombre anterior del mismo índice
             works.forEach(w => {
                 const slotIdx = oldNames.indexOf(w.presenter);
                 if (slotIdx !== -1) {
@@ -1204,6 +1204,13 @@
         function getVisibleWorks() {
             if (selectedPresenter === 'ALL') return works;
             return works.filter(w => w.presenter === selectedPresenter);
+        }
+
+        function getFullscreenWorks() {
+            if (fsPresenterLock) {
+                return works.filter(w => w.presenter === fsPresenterLock);
+            }
+            return getVisibleWorks();
         }
 
         function getPresenterWorkCount(presenterName) {
@@ -1569,7 +1576,7 @@
             renderGallery();
 
             if (fsViewer.classList.contains('active')) {
-                const visible = getVisibleWorks();
+                const visible = getFullscreenWorks();
                 const vIdx = visible.findIndex(w => w.id === targetWork.id);
                 if (vIdx !== -1 && vIdx === currentFsVisibleIndex) {
                     currentPhotoIndex = prevLen;
@@ -1618,7 +1625,7 @@
             renderGallery();
 
             if (fsViewer.classList.contains('active')) {
-                const visible = getVisibleWorks();
+                const visible = getFullscreenWorks();
                 const vIdx = visible.findIndex(w => w.id === targetWork.id);
                 if (vIdx !== -1 && vIdx === currentFsVisibleIndex) {
                     currentPhotoIndex = photoIdx;
@@ -1665,7 +1672,7 @@
         }
 
         function deleteCurrentFullscreenPhoto() {
-            const visible = getVisibleWorks();
+            const visible = getFullscreenWorks();
             const work = visible[currentFsVisibleIndex];
             if (!work) return;
 
@@ -1691,7 +1698,7 @@
             saveToStorage();
             renderGallery();
 
-            const remaining = getVisibleWorks();
+            const remaining = getFullscreenWorks();
             if (!remaining.length) {
                 closeFullscreen();
                 return;
@@ -1824,7 +1831,19 @@
         }
 
         function openFullscreen(visibleIdx, photoIdx = 0) {
-            currentFsVisibleIndex = visibleIdx;
+            const visible = getVisibleWorks();
+            const clickedWork = visible[visibleIdx];
+            if (!clickedWork) return;
+
+            if (selectedPresenter === 'ALL') {
+                fsPresenterLock = clickedWork.presenter;
+                const presenterWorks = getFullscreenWorks();
+                currentFsVisibleIndex = Math.max(0, presenterWorks.findIndex(w => w.id === clickedWork.id));
+            } else {
+                fsPresenterLock = selectedPresenter;
+                currentFsVisibleIndex = visibleIdx;
+            }
+
             currentPhotoIndex = photoIdx;
             updateFullscreenContent();
             fsViewer.classList.add('active');
@@ -1834,6 +1853,7 @@
         }
 
         function closeFullscreen() {
+            fsPresenterLock = null;
             fsViewer.classList.remove('active');
             document.body.style.overflow = '';
             clearTimeout(inactivityTimer);
@@ -1842,6 +1862,7 @@
 
         document.addEventListener('fullscreenchange', () => {
             if (!document.fullscreenElement && fsViewer.classList.contains('active')) {
+                fsPresenterLock = null;
                 fsViewer.classList.remove('active');
                 document.body.style.overflow = '';
                 clearTimeout(inactivityTimer);
@@ -1849,7 +1870,7 @@
         });
 
         function updateFullscreenContent() {
-            const visible = getVisibleWorks();
+            const visible = getFullscreenWorks();
             const work = visible[currentFsVisibleIndex];
             if (!work || !work.images.length) return;
 
@@ -1868,22 +1889,36 @@
         }
 
         function navigateFullscreen(step) {
-            const visible = getVisibleWorks();
+            const visible = getFullscreenWorks();
             if (!visible.length) return;
             const currentWork = visible[currentFsVisibleIndex];
             const nextPhoto = currentPhotoIndex + step;
 
             if (nextPhoto >= 0 && nextPhoto < currentWork.images.length) {
                 currentPhotoIndex = nextPhoto;
-            } else if (step > 0) {
-                currentFsVisibleIndex = (currentFsVisibleIndex + 1) % visible.length;
-                currentPhotoIndex = 0;
-            } else {
-                currentFsVisibleIndex = (currentFsVisibleIndex - 1 + visible.length) % visible.length;
-                currentPhotoIndex = visible[currentFsVisibleIndex].images.length - 1;
+                updateFullscreenContent();
+                return;
             }
 
-            updateFullscreenContent();
+            if (step > 0) {
+                const nextWorkIdx = currentFsVisibleIndex + 1;
+                if (nextWorkIdx < visible.length) {
+                    currentFsVisibleIndex = nextWorkIdx;
+                    currentPhotoIndex = 0;
+                    updateFullscreenContent();
+                } else {
+                    // Al terminar la última foto de la última obra del presentador, sale de pantalla completa
+                    closeFullscreen();
+                }
+                return;
+            }
+
+            const prevWorkIdx = currentFsVisibleIndex - 1;
+            if (prevWorkIdx >= 0) {
+                currentFsVisibleIndex = prevWorkIdx;
+                currentPhotoIndex = visible[currentFsVisibleIndex].images.length - 1;
+                updateFullscreenContent();
+            }
         }
 
         function showOverlayAndResetTimer() {
