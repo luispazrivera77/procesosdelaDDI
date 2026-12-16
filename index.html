@@ -915,7 +915,7 @@
             touch-action: none;
         }
 
-        .fullscreen-viewer img {
+        .fullscreen-viewer img#fsImage {
             width: 100vw;
             height: 100vh;
             object-fit: contain;
@@ -925,7 +925,7 @@
             will-change: transform;
         }
 
-        .fullscreen-viewer img.is-panning {
+        .fullscreen-viewer img#fsImage.is-panning {
             transition: none;
         }
 
@@ -987,6 +987,13 @@
 
         .fs-overlay-ui.faded {
             opacity: 0;
+            pointer-events: none;
+        }
+
+        .fs-overlay-ui.faded .fs-top-bar,
+        .fs-overlay-ui.faded .fs-nav-btn,
+        .fs-overlay-ui.faded .fs-bottom-caption {
+            pointer-events: none;
         }
 
         .fs-top-bar {
@@ -1093,8 +1100,8 @@
         .fs-next { right: 1.5rem; }
 
         .fs-bottom-caption {
-            padding: 3rem 3.5rem 2.5rem;
-            background: linear-gradient(to top, rgba(10, 13, 18, 0.92) 0%, rgba(18, 21, 26, 0.7) 65%, transparent 100%);
+            padding: 2.5rem 3.5rem 2rem;
+            background: linear-gradient(to top, rgba(10, 13, 18, 0.94) 0%, rgba(18, 21, 26, 0.74) 70%, transparent 100%);
             color: #ffffff;
             pointer-events: auto;
         }
@@ -1102,6 +1109,71 @@
         .fs-caption-inner {
             max-width: 1100px;
             margin: 0 auto;
+        }
+
+        /* Tira de miniaturas en pantalla completa (aparece y desaparece con el texto) */
+        .fs-thumbs-strip {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.95rem;
+            padding: 0.35rem 0.15rem;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(250, 204, 21, 0.55) transparent;
+        }
+
+        .fs-thumbs-strip:empty {
+            display: none;
+        }
+
+        .fs-thumb-btn {
+            position: relative;
+            flex: 0 0 auto;
+            width: 68px;
+            height: 46px;
+            padding: 0;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.32);
+            background: #12151a;
+            cursor: pointer;
+            opacity: 0.72;
+            transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .fs-thumb-btn:hover {
+            opacity: 1;
+            transform: translateY(-2px);
+            border-color: rgba(250, 204, 21, 0.85);
+        }
+
+        .fs-thumb-btn.active {
+            opacity: 1;
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.4), 0 4px 12px rgba(0, 0, 0, 0.55);
+            transform: translateY(-2px);
+        }
+
+        .fs-thumb-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            pointer-events: none;
+        }
+
+        .fs-thumb-num {
+            position: absolute;
+            bottom: 2px;
+            right: 4px;
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: rgba(12, 15, 20, 0.78);
+            padding: 0 4px;
+            border-radius: 3px;
+            line-height: 1.3;
         }
 
         .fs-badges {
@@ -1135,7 +1207,7 @@
             line-height: 1.6;
             color: #f1f5f9;
             white-space: pre-line;
-            max-height: 30vh;
+            max-height: 26vh;
             overflow-y: auto;
         }
 
@@ -1159,7 +1231,8 @@
             .gallery-grid { grid-template-columns: 1fr; }
             .fs-title { font-size: 1.4rem; }
             .fs-description { font-size: 1rem; }
-            .fs-bottom-caption { padding: 2rem 1.5rem; }
+            .fs-bottom-caption { padding: 1.75rem 1.25rem; }
+            .fs-thumb-btn { width: 54px; height: 38px; }
         }
     </style>
 </head>
@@ -1352,6 +1425,7 @@
                         <span class="fs-badge" id="fsBadgeRole"></span>
                         <span class="fs-badge" id="fsBadgeType"></span>
                     </div>
+                    <div class="fs-thumbs-strip" id="fsThumbsStrip" aria-label="Miniaturas del proceso"></div>
                 </div>
             </div>
         </div>
@@ -1401,7 +1475,7 @@
             {
                 targetId: 'boardMain',
                 title: '4. Ordena y proyecta a pantalla completa',
-                text: 'Arrastra las tarjetas o usa sus flechas para ordenarlas. Al hacer clic en una foto se abre a <strong>pantalla completa</strong> con zoom (<code>+</code> / <code>-</code>) y desvanecimiento automático de textos tras 3,5 s.'
+                text: 'Arrastra las tarjetas o usa sus flechas para ordenarlas. Al hacer clic en una foto se abre a <strong>pantalla completa</strong> con miniaturas navegables, zoom (<code>+</code> / <code>-</code>) y desvanecimiento automático tras 3,5 s.'
             },
             {
                 targetId: 'toggleCompactBtn',
@@ -2956,6 +3030,42 @@
             }
         });
 
+        function selectFullscreenPhoto(photoIdx) {
+            const visible = getFullscreenWorks();
+            const work = visible[currentFsVisibleIndex];
+            if (!work || !work.imageKeys.length) return;
+            const safeIdx = Math.max(0, Math.min(photoIdx, work.imageKeys.length - 1));
+            currentPhotoIndex = safeIdx;
+            cardActivePhoto[work.id] = safeIdx;
+            renderGallery();
+            updateFullscreenContent();
+        }
+
+        function renderFullscreenThumbnails(work) {
+            const strip = document.getElementById('fsThumbsStrip');
+            if (!strip) return;
+            if (!work || !work.imageKeys || work.imageKeys.length <= 1) {
+                strip.innerHTML = '';
+                return;
+            }
+
+            strip.innerHTML = work.imageKeys.map((_, idx) => `
+                <button type="button"
+                        class="fs-thumb-btn ${idx === currentPhotoIndex ? 'active' : ''}"
+                        onclick="selectFullscreenPhoto(${idx})"
+                        title="Ir a foto ${idx + 1} de ${work.imageKeys.length}"
+                        aria-label="Foto ${idx + 1} de ${work.imageKeys.length}">
+                    <img src="${getWorkImageSrc(work, idx)}" alt="Miniatura ${idx + 1}">
+                    <span class="fs-thumb-num">${idx + 1}</span>
+                </button>
+            `).join('');
+
+            const activeThumb = strip.querySelector('.fs-thumb-btn.active');
+            if (activeThumb) {
+                activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+        }
+
         function updateFullscreenContent() {
             const visible = getFullscreenWorks();
             const work = visible[currentFsVisibleIndex];
@@ -2973,6 +3083,7 @@
             document.getElementById('fsCounter').textContent =
                 `Proceso ${currentFsVisibleIndex + 1} / ${visible.length} · Foto ${currentPhotoIndex + 1} / ${work.imageKeys.length}`;
 
+            renderFullscreenThumbnails(work);
             showOverlayAndResetTimer();
         }
 
