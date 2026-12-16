@@ -155,6 +155,18 @@
             box-shadow: inset 0 -2px 0 var(--gold-dark);
         }
 
+        .btn-guide-trigger {
+            background: rgba(250, 204, 21, 0.16);
+            color: var(--gold-bright);
+            border: 1px solid rgba(250, 204, 21, 0.65);
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.25);
+        }
+
+        .btn-guide-trigger:hover {
+            background: rgba(250, 204, 21, 0.28);
+            box-shadow: 0 0 16px rgba(250, 204, 21, 0.45);
+        }
+
         .btn-danger {
             background-color: #ffffff;
             color: var(--crimson);
@@ -481,6 +493,255 @@
             gap: 0.3rem;
         }
 
+        /* =====================================================================
+           TOUR GUIADO CON BURBUJAS RETROILUMINADAS Y PULSO DE LUZ
+        ===================================================================== */
+        @keyframes backlightPulse {
+            0%, 100% {
+                box-shadow:
+                    0 0 0 1px rgba(250, 204, 21, 0.75),
+                    0 0 18px rgba(250, 204, 21, 0.42),
+                    0 0 42px rgba(234, 179, 8, 0.24),
+                    0 14px 34px rgba(0, 0, 0, 0.65);
+            }
+            50% {
+                box-shadow:
+                    0 0 0 2px rgba(254, 240, 138, 0.98),
+                    0 0 28px rgba(250, 204, 21, 0.82),
+                    0 0 64px rgba(234, 179, 8, 0.48),
+                    0 18px 42px rgba(0, 0, 0, 0.75);
+            }
+        }
+
+        @keyframes targetRingPulse {
+            0%, 100% {
+                box-shadow:
+                    0 0 0 9999px rgba(8, 10, 14, 0.62),
+                    0 0 0 2px #fde047,
+                    0 0 16px rgba(250, 204, 21, 0.7);
+            }
+            50% {
+                box-shadow:
+                    0 0 0 9999px rgba(8, 10, 14, 0.62),
+                    0 0 0 4px #fef08a,
+                    0 0 32px rgba(250, 204, 21, 1),
+                    0 0 54px rgba(234, 179, 8, 0.65);
+            }
+        }
+
+        @keyframes beaconDotPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 8px #fde047, 0 0 16px #eab308;
+            }
+            50% {
+                transform: scale(1.28);
+                box-shadow: 0 0 14px #fef08a, 0 0 26px #facc15;
+            }
+        }
+
+        .tour-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 1500;
+            pointer-events: none;
+            display: none;
+        }
+
+        .tour-layer.active {
+            display: block;
+        }
+
+        .tour-spotlight {
+            position: fixed;
+            border-radius: 9px;
+            pointer-events: none;
+            transition: top 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: targetRingPulse 2.1s infinite ease-in-out;
+        }
+
+        .tour-bubble {
+            position: fixed;
+            width: min(370px, calc(100vw - 24px));
+            background: radial-gradient(circle at top left, rgba(250, 204, 21, 0.16), transparent 65%),
+                        linear-gradient(155deg, #171b22 0%, #232934 60%, #151920 100%);
+            color: #f8fafc;
+            border: 1.5px solid #fde047;
+            border-radius: 14px;
+            padding: 1.05rem 1.15rem 1rem;
+            pointer-events: auto;
+            transition: top 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: backlightPulse 2.1s infinite ease-in-out;
+        }
+
+        .tour-bubble::before {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #1b2029;
+            border-left: 1.5px solid #fde047;
+            border-top: 1.5px solid #fde047;
+            transform: rotate(45deg);
+            left: var(--arrow-left, 28px);
+            box-shadow: -3px -3px 10px rgba(250, 204, 21, 0.35);
+        }
+
+        .tour-bubble[data-placement="bottom"]::before {
+            top: -8px;
+        }
+
+        .tour-bubble[data-placement="top"]::before {
+            bottom: -8px;
+            transform: rotate(225deg);
+        }
+
+        .tour-bubble[data-placement="center"]::before {
+            display: none;
+        }
+
+        .tour-bubble-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .tour-step-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #fef08a;
+            background: rgba(250, 204, 21, 0.16);
+            border: 1px solid rgba(250, 204, 21, 0.55);
+            padding: 0.18rem 0.6rem;
+            border-radius: 999px;
+        }
+
+        .tour-beacon-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #fef08a;
+            display: inline-block;
+            animation: beaconDotPulse 1.6s infinite ease-in-out;
+        }
+
+        .tour-close-x {
+            background: none;
+            border: none;
+            color: #cbd5e1;
+            font-size: 1.25rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0.1rem 0.25rem;
+        }
+
+        .tour-close-x:hover {
+            color: #fef08a;
+        }
+
+        .tour-bubble-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.35rem;
+            text-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+        }
+
+        .tour-bubble-text {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #e2e8f0;
+            margin-bottom: 0.9rem;
+        }
+
+        .tour-bubble-text strong {
+            color: #fef08a;
+        }
+
+        .tour-bubble-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            border-top: 1px solid rgba(250, 204, 21, 0.25);
+            padding-top: 0.7rem;
+        }
+
+        .tour-dots {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tour-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.28);
+            transition: all 0.2s ease;
+        }
+
+        .tour-dot.active {
+            width: 18px;
+            border-radius: 999px;
+            background: #fde047;
+            box-shadow: 0 0 10px rgba(250, 204, 21, 0.9);
+        }
+
+        .tour-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-tour-ghost {
+            background: rgba(255, 255, 255, 0.1);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 0.34rem 0.68rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-tour-ghost:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #fde047;
+        }
+
+        .btn-tour-ghost:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .btn-tour-next {
+            background: linear-gradient(135deg, #fef08a 0%, #facc15 55%, #eab308 100%);
+            color: #12151a;
+            border: 1px solid #fef9c3;
+            padding: 0.36rem 0.82rem;
+            border-radius: 6px;
+            font-size: 0.79rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+        }
+
+        .btn-tour-next:hover {
+            box-shadow: 0 0 20px rgba(250, 204, 21, 0.85);
+        }
+
         /* Modales */
         .modal-overlay {
             position: fixed;
@@ -530,42 +791,6 @@
             font-size: 1.5rem;
             cursor: pointer;
             color: var(--text-muted);
-        }
-
-        /* Estilos del Instructivo y Nombres de Presentadores */
-        .guide-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 0.85rem;
-            margin-bottom: 1.25rem;
-        }
-
-        .guide-step {
-            background: #f8fafc;
-            border: 1px solid var(--border-color);
-            border-left: 4px solid var(--board-charcoal);
-            border-radius: 6px;
-            padding: 0.75rem 1rem;
-            font-size: 0.9rem;
-            color: var(--text-main);
-        }
-
-        .guide-step strong {
-            color: var(--accent);
-            display: block;
-            margin-bottom: 0.2rem;
-        }
-
-        .guide-note {
-            font-size: 0.82rem;
-            color: var(--text-main);
-            background: #fefce8;
-            border: 1px solid #facc15;
-            border-left: 4px solid var(--gold-accent);
-            border-radius: 6px;
-            padding: 0.65rem 0.9rem;
-            margin-bottom: 1.25rem;
         }
 
         .presenters-config-grid {
@@ -943,7 +1168,7 @@
             <select class="presenter-select" id="presenterSelect" title="Selecciona el presentador"></select>
             <span class="counter-badge" id="workCounter">0 / 15 procesos</span>
             <button class="btn btn-outline" id="toggleCompactBtn" title="Recoger o expandir todas las tarjetas de procesos">Recoger tarjetas</button>
-            <button class="btn btn-outline" id="openGuideBtn" title="Ver instructivo para compartir desde otro PC">Instructivo</button>
+            <button class="btn btn-guide-trigger" id="startTourBtn" title="Iniciar guía paso a paso con burbujas indicadoras">Guía</button>
             <button class="btn btn-outline" id="exportJsonBtn" title="Descargar respaldo de procesos en archivo .json">Exportar</button>
             <button class="btn btn-outline" id="importJsonBtn" title="Cargar procesos desde un archivo .json">Importar</button>
             <button class="btn btn-outline" id="openNamesBtn" title="Asignar o editar nombres de los 8 presentadores">Nombres</button>
@@ -951,7 +1176,7 @@
         </div>
     </header>
 
-    <main>
+    <main id="boardMain">
         <div class="empty-state" id="emptyState">
             <h2 id="emptyTitle">Seleccione su nombre</h2>
             <p id="emptyDesc">Elige tu nombre en la barra superior para ver o cargar tus procesos (máximo 15 registros por presentador), o selecciona "Todos" para revisar el tablero completo.</p>
@@ -960,6 +1185,29 @@
 
         <div class="gallery-grid" id="galleryGrid"></div>
     </main>
+
+    <!-- Capa de Burbujas Indicadoras Paso a Paso (Retroiluminadas con Pulso de Luz) -->
+    <div class="tour-layer" id="tourLayer" aria-live="polite">
+        <div class="tour-spotlight" id="tourSpotlight"></div>
+        <div class="tour-bubble" id="tourBubble" data-placement="bottom">
+            <div class="tour-bubble-header">
+                <span class="tour-step-pill">
+                    <span class="tour-beacon-dot"></span>
+                    <span id="tourStepLabel">Paso 1 de 7</span>
+                </span>
+                <button type="button" class="tour-close-x" onclick="endTour()" title="Cerrar guía">&times;</button>
+            </div>
+            <h3 class="tour-bubble-title" id="tourBubbleTitle"></h3>
+            <p class="tour-bubble-text" id="tourBubbleText"></p>
+            <div class="tour-bubble-footer">
+                <div class="tour-dots" id="tourDots"></div>
+                <div class="tour-nav-actions">
+                    <button type="button" class="btn-tour-ghost" id="tourPrevBtn" onclick="prevTourStep()">Anterior</button>
+                    <button type="button" class="btn-tour-next" id="tourNextBtn" onclick="nextTourStep()">Siguiente</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal Asignar / Editar Nombres de Presentadores -->
     <div class="modal-overlay" id="namesModal">
@@ -975,36 +1223,6 @@
                     <button type="submit" class="btn btn-primary">Guardar Nombres</button>
                 </div>
             </form>
-        </div>
-    </div>
-
-    <!-- Modal Instructivo para compartir desde otro PC -->
-    <div class="modal-overlay" id="guideModal">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h2>Cómo preparar y compartir procesos desde otro PC</h2>
-                <button class="close-modal" onclick="closeGuideModal()">&times;</button>
-            </div>
-            <ul class="guide-list">
-                <li class="guide-step">
-                    <strong>1. Selecciona tu nombre y carga tus procesos en tu PC</strong>
-                    Elige tu nombre en el selector superior (o usa <strong>Nombres</strong> para asignar un espacio vacante) y registra hasta 15 procesos con sus imágenes y acontecimientos.
-                </li>
-                <li class="guide-step">
-                    <strong>2. Descarga tu archivo con "Exportar"</strong>
-                    Haz clic en <strong>Exportar</strong>. Se descargará por defecto un archivo con el nombre del presentador seleccionado. Llévalo en pendrive, correo o nube al PC de presentación.
-                </li>
-                <li class="guide-step">
-                    <strong>3. Súbelo en el PC de presentación con "Importar"</strong>
-                    En el PC donde se realizará la exposición, haz clic en <strong>Importar</strong> y elige el archivo <code>.json</code>. Los procesos se incorporarán automáticamente al presentador correspondiente.
-                </li>
-            </ul>
-            <div class="guide-note">
-                <strong>Tip en pantalla completa:</strong> Al hacer clic en una imagen se abre a pantalla completa con botones de zoom (<code>+</code> / <code>-</code>), desplazamiento con flechas al ampliar y textos encima; tras 3,5 segundos sin mover el mouse ni tocar teclas los textos se desvanecen y vuelven a aparecer al mover el mouse o presionar cualquier tecla.
-            </div>
-            <div style="display: flex; justify-content: flex-end;">
-                <button type="button" class="btn btn-primary" onclick="closeGuideModal()">Entendido</button>
-            </div>
         </div>
     </div>
 
@@ -1034,7 +1252,7 @@
 
                     <div class="form-group full-width">
                         <label for="workName">Nombre del Proceso *</label>
-                        <input type="text" id="workName" required placeholder="Ej: Reposición Cubierta Facultad de Ingeniería">
+                        <input type="text" id="workName" required placeholder="Ej: Reposición Cubierta Edificio Principal">
                     </div>
 
                     <div class="form-group">
@@ -1147,12 +1365,50 @@
         ];
         const STORAGE_KEY = 'procesos_normalizados_v5';
         const PRESENTERS_KEY = 'presentadores_normalizados_v1';
-        const GUIDE_SEEN_KEY = 'guia_vista_normalizada_v1';
+        const TOUR_SEEN_KEY = 'tour_burbujas_normalizado_v1';
         const COMPACT_CARDS_KEY = 'tarjetas_compactas_normalizadas_v1';
 
         const FS_MIN_ZOOM = 1;
         const FS_MAX_ZOOM = 4;
         const FS_PAN_STEP = 65;
+
+        const TOUR_STEPS = [
+            {
+                targetId: 'presenterSelect',
+                title: '1. Selecciona tu nombre',
+                text: 'Elige tu nombre en este desplegable para ver o cargar tus procesos (hasta 15 por presentador), o selecciona <strong>Todos</strong> para revisar el tablero general.'
+            },
+            {
+                targetId: 'openNamesBtn',
+                title: '2. Personaliza los 8 presentadores',
+                text: 'Haz clic en <strong>Nombres</strong> si necesitas asignar uno de los espacios vacantes o editar el nombre de algún presentador.'
+            },
+            {
+                targetId: 'openFormBtn',
+                title: '3. Carga tus procesos e imágenes',
+                text: 'Pulsa <strong>+ Cargar proceso</strong> para registrar el ID, nombre, área/rol, tipo de proceso, acontecimientos y una o varias fotografías.'
+            },
+            {
+                targetId: 'boardMain',
+                title: '4. Ordena y proyecta a pantalla completa',
+                text: 'Arrastra las tarjetas o usa sus flechas para ordenarlas. Al hacer clic en una foto se abre a <strong>pantalla completa</strong> con zoom (<code>+</code> / <code>-</code>) y desvanecimiento automático de textos tras 3,5 s.'
+            },
+            {
+                targetId: 'toggleCompactBtn',
+                title: '5. Vista compacta de tarjetas',
+                text: 'Usa <strong>Recoger tarjetas</strong> para mostrar únicamente la fotografía y el nombre de cada proceso, o vuelve a expandirlas cuando lo necesites.'
+            },
+            {
+                targetId: 'exportJsonBtn',
+                title: '6. Exporta tu archivo para compartir',
+                text: 'Al terminar en tu PC, haz clic en <strong>Exportar</strong> para descargar un archivo <code>.json</code> con tu nombre y llevarlo al equipo de presentación.'
+            },
+            {
+                targetId: 'importJsonBtn',
+                title: '7. Importa en el PC de presentación',
+                text: 'En el computador donde se realizará la exposición, pulsa <strong>Importar</strong> y selecciona el archivo <code>.json</code> para incorporar los procesos al tablero.'
+            }
+        ];
 
         let presenters = [...DEFAULT_PRESENTERS];
         let works = [];
@@ -1175,6 +1431,7 @@
         let draggedWorkId = null;
         let inactivityTimer = null;
         let draftImages = [];
+        let currentTourStep = 0;
 
         function slugifyName(name) {
             return String(name || 'presentador')
@@ -1305,10 +1562,127 @@
 
             renderGallery();
 
-            if (!localStorage.getItem(GUIDE_SEEN_KEY)) {
-                openGuideModal();
+            if (!localStorage.getItem(TOUR_SEEN_KEY)) {
+                setTimeout(() => startTour(0), 220);
             }
         });
+
+        // =====================================================================
+        // Lógica de Burbujas Indicadoras Paso a Paso
+        // =====================================================================
+        const tourLayer = document.getElementById('tourLayer');
+        const tourSpotlight = document.getElementById('tourSpotlight');
+        const tourBubble = document.getElementById('tourBubble');
+
+        document.getElementById('startTourBtn').addEventListener('click', () => startTour(0));
+
+        function startTour(stepIdx = 0) {
+            currentTourStep = Math.max(0, Math.min(stepIdx, TOUR_STEPS.length - 1));
+            tourLayer.classList.add('active');
+            renderTourStep();
+        }
+
+        function endTour() {
+            localStorage.setItem(TOUR_SEEN_KEY, '1');
+            tourLayer.classList.remove('active');
+        }
+
+        function nextTourStep() {
+            if (currentTourStep < TOUR_STEPS.length - 1) {
+                currentTourStep++;
+                renderTourStep();
+            } else {
+                endTour();
+            }
+        }
+
+        function prevTourStep() {
+            if (currentTourStep > 0) {
+                currentTourStep--;
+                renderTourStep();
+            }
+        }
+
+        function renderTourStep() {
+            const step = TOUR_STEPS[currentTourStep];
+            if (!step) return;
+
+            document.getElementById('tourStepLabel').textContent = `Paso ${currentTourStep + 1} de ${TOUR_STEPS.length}`;
+            document.getElementById('tourBubbleTitle').textContent = step.title;
+            document.getElementById('tourBubbleText').innerHTML = step.text;
+
+            const dotsContainer = document.getElementById('tourDots');
+            dotsContainer.innerHTML = TOUR_STEPS.map((_, idx) =>
+                `<span class="tour-dot ${idx === currentTourStep ? 'active' : ''}"></span>`
+            ).join('');
+
+            document.getElementById('tourPrevBtn').disabled = currentTourStep === 0;
+            document.getElementById('tourNextBtn').textContent =
+                currentTourStep === TOUR_STEPS.length - 1 ? 'Finalizar' : 'Siguiente';
+
+            positionTourBubble();
+        }
+
+        function positionTourBubble() {
+            if (!tourLayer.classList.contains('active')) return;
+            const step = TOUR_STEPS[currentTourStep];
+            const targetEl = document.getElementById(step.targetId);
+            const margin = 12;
+            const pad = 6;
+
+            if (!targetEl) {
+                tourSpotlight.style.display = 'none';
+                tourBubble.dataset.placement = 'center';
+                tourBubble.style.top = `${Math.max(margin, (window.innerHeight - tourBubble.offsetHeight) / 2)}px`;
+                tourBubble.style.left = `${Math.max(margin, (window.innerWidth - tourBubble.offsetWidth) / 2)}px`;
+                return;
+            }
+
+            const rect = targetEl.getBoundingClientRect();
+            const isBoardStep = step.targetId === 'boardMain';
+            const spotTop = Math.max(4, rect.top - pad);
+            const spotLeft = Math.max(4, rect.left - pad);
+            const spotWidth = Math.min(window.innerWidth - spotLeft - 4, rect.width + pad * 2);
+            const spotHeight = isBoardStep
+                ? Math.min(220, rect.height)
+                : Math.min(window.innerHeight - spotTop - 4, rect.height + pad * 2);
+
+            tourSpotlight.style.display = 'block';
+            tourSpotlight.style.top = `${spotTop}px`;
+            tourSpotlight.style.left = `${spotLeft}px`;
+            tourSpotlight.style.width = `${spotWidth}px`;
+            tourSpotlight.style.height = `${spotHeight}px`;
+
+            const bubbleWidth = tourBubble.offsetWidth || 360;
+            const bubbleHeight = tourBubble.offsetHeight || 190;
+            const targetCenterX = spotLeft + spotWidth / 2;
+
+            let left = Math.round(targetCenterX - bubbleWidth / 2);
+            left = Math.max(margin, Math.min(window.innerWidth - bubbleWidth - margin, left));
+
+            let top;
+            if (isBoardStep) {
+                top = Math.round(spotTop + Math.min(spotHeight + 16, 175));
+                tourBubble.dataset.placement = 'bottom';
+            } else if (spotTop + spotHeight + 16 + bubbleHeight <= window.innerHeight - margin) {
+                top = Math.round(spotTop + spotHeight + 16);
+                tourBubble.dataset.placement = 'bottom';
+            } else if (spotTop - 16 - bubbleHeight >= margin) {
+                top = Math.round(spotTop - 16 - bubbleHeight);
+                tourBubble.dataset.placement = 'top';
+            } else {
+                top = Math.max(margin, Math.round((window.innerHeight - bubbleHeight) / 2));
+                tourBubble.dataset.placement = 'center';
+            }
+
+            const arrowLeft = Math.max(18, Math.min(bubbleWidth - 32, Math.round(targetCenterX - left - 7)));
+            tourBubble.style.setProperty('--arrow-left', `${arrowLeft}px`);
+            tourBubble.style.top = `${top}px`;
+            tourBubble.style.left = `${left}px`;
+        }
+
+        window.addEventListener('resize', positionTourBubble);
+        window.addEventListener('scroll', positionTourBubble, { passive: true });
 
         // Modal Nombres de Presentadores
         const namesModal = document.getElementById('namesModal');
@@ -1366,19 +1740,6 @@
             renderGallery();
             closeNamesModal();
         });
-
-        // Modal Instructivo
-        const guideModal = document.getElementById('guideModal');
-        document.getElementById('openGuideBtn').addEventListener('click', openGuideModal);
-
-        function openGuideModal() {
-            guideModal.classList.add('active');
-        }
-
-        function closeGuideModal() {
-            localStorage.setItem(GUIDE_SEEN_KEY, '1');
-            guideModal.classList.remove('active');
-        }
 
         function loadFromStorage() {
             const saved = localStorage.getItem(STORAGE_KEY)
@@ -2148,6 +2509,9 @@
         }
 
         function openFullscreen(visibleIdx, photoIdx = 0) {
+            if (tourLayer.classList.contains('active')) {
+                endTour();
+            }
             const visible = getVisibleWorks();
             const clickedWork = visible[visibleIdx];
             if (!clickedWork) return;
@@ -2262,6 +2626,17 @@
         });
 
         document.addEventListener('keydown', (e) => {
+            if (tourLayer.classList.contains('active')) {
+                if (e.key === 'Escape') {
+                    endTour();
+                } else if (e.key === 'ArrowRight') {
+                    nextTourStep();
+                } else if (e.key === 'ArrowLeft') {
+                    prevTourStep();
+                }
+                return;
+            }
+
             if (!fsViewer.classList.contains('active')) return;
             showOverlayAndResetTimer();
 
