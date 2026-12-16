@@ -244,7 +244,7 @@
             cursor: not-allowed;
         }
 
-        /* Tablero principal con imagen de fondo 5447202.jpg */
+        /* Tablero principal */
         @keyframes boardBacklightPulse {
             0%, 100% {
                 border-color: rgba(250, 204, 21, 0.48);
@@ -1555,7 +1555,7 @@
             <select class="presenter-select" id="presenterSelect" title="Selecciona el presentador"></select>
             <span class="timer-badge" id="timerBadge" title="Cronómetro automático de presentación por usuario">
                 <span class="timer-status-dot"></span>
-                <span id="timerText">Cronómetro: --:--</span>
+                <span id="timerText">Cronómetro: detenido</span>
             </span>
             <span class="counter-badge" id="workCounter">0 / 15 procesos</span>
             <button class="btn btn-outline" id="openTimingsBtn" title="Ver registro de duración de presentaciones por usuario">Tiempos</button>
@@ -1587,6 +1587,21 @@
 
         <div class="gallery-grid" id="galleryGrid"></div>
     </main>
+
+    <!-- Modal de Mensaje / Confirmación Personalizado -->
+    <div class="modal-overlay" id="appDialogModal" style="z-index: 2500;">
+        <div class="modal-box" style="max-width: 440px;">
+            <div class="modal-header">
+                <h2 id="appDialogTitle">Aviso</h2>
+                <button class="close-modal" id="appDialogCloseX">&times;</button>
+            </div>
+            <p id="appDialogMessage" style="font-size: 0.92rem; color: var(--text-main); white-space: pre-line; margin-bottom: 1.35rem;"></p>
+            <div style="display: flex; justify-content: flex-end; gap: 0.65rem;">
+                <button type="button" class="btn btn-outline" id="appDialogCancelBtn">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="appDialogConfirmBtn">Aceptar</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal Registro de Tiempos por Presentador -->
     <div class="modal-overlay" id="timingsModal">
@@ -1836,7 +1851,7 @@
         let presenters = [...DEFAULT_PRESENTERS];
         let works = [];
         let selectedPresenter = '';
-        let unstackedPresenterInAll = null; // Por defecto en "Todos" todo está apilado; al desapilar uno, los demás se apilan
+        let unstackedPresenterInAll = null;
         let fsPresenterLock = null;
         let cardActivePhoto = {};
         let collapsedCards = {};
@@ -1865,6 +1880,51 @@
 
         let idbPromise = null;
         const imageUrlCache = new Map();
+
+        // Diálogo modal propio (reemplaza alert y confirm nativos)
+        function showAppDialog({ title = 'Aviso', message = '', showCancel = false, confirmText = 'Aceptar', isDanger = false }) {
+            return new Promise((resolve) => {
+                const overlay = document.getElementById('appDialogModal');
+                const titleEl = document.getElementById('appDialogTitle');
+                const msgEl = document.getElementById('appDialogMessage');
+                const cancelBtn = document.getElementById('appDialogCancelBtn');
+                const confirmBtn = document.getElementById('appDialogConfirmBtn');
+                const closeX = document.getElementById('appDialogCloseX');
+
+                titleEl.textContent = title;
+                msgEl.textContent = message;
+                cancelBtn.style.display = showCancel ? 'inline-flex' : 'none';
+                confirmBtn.textContent = confirmText;
+                confirmBtn.className = isDanger ? 'btn btn-danger' : 'btn btn-primary';
+
+                const cleanup = (result) => {
+                    overlay.classList.remove('active');
+                    confirmBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                    closeX.onclick = null;
+                    resolve(result);
+                };
+
+                confirmBtn.onclick = () => cleanup(true);
+                cancelBtn.onclick = () => cleanup(false);
+                closeX.onclick = () => cleanup(false);
+                overlay.classList.add('active');
+            });
+        }
+
+        function showNotice(message, title = 'Aviso') {
+            return showAppDialog({ title, message, showCancel: false, confirmText: 'Entendido' });
+        }
+
+        function showConfirm(message, title = 'Confirmar acción', isDanger = true) {
+            return showAppDialog({
+                title,
+                message,
+                showCancel: true,
+                confirmText: isDanger ? 'Sí, continuar' : 'Aceptar',
+                isDanger
+            });
+        }
 
         function formatDuration(ms) {
             const totalSec = Math.max(0, Math.floor((ms || 0) / 1000));
@@ -1914,6 +1974,8 @@
             }
         }
 
+        const MIN_VALID_SESSION_MS = 3000; // Ignora cambios accidentales menores a 3 segundos
+
         function stopActivePresenterTimer(nowMs = Date.now()) {
             if (!activeTimerPresenter || activeTimerStartMs === null) {
                 activeTimerPresenter = null;
@@ -1923,15 +1985,17 @@
             }
 
             const elapsedMs = Math.max(0, nowMs - activeTimerStartMs);
-            const entry = ensurePresenterLogEntry(activeTimerPresenter);
-            entry.totalMs = (entry.totalMs || 0) + elapsedMs;
-            entry.sessions.push({
-                startedAt: activeTimerStartMs,
-                endedAt: nowMs,
-                durationMs: elapsedMs
-            });
+            if (elapsedMs >= MIN_VALID_SESSION_MS) {
+                const entry = ensurePresenterLogEntry(activeTimerPresenter);
+                entry.totalMs = (entry.totalMs || 0) + elapsedMs;
+                entry.sessions.push({
+                    startedAt: activeTimerStartMs,
+                    endedAt: nowMs,
+                    durationMs: elapsedMs
+                });
+                savePresentationTimings();
+            }
 
-            savePresentationTimings();
             activeTimerPresenter = null;
             activeTimerStartMs = null;
             updateTimerBadge();
@@ -1961,7 +2025,6 @@
                 stopActivePresenterTimer(nowMs);
             }
             selectedPresenter = newSelection;
-            // Al entrar a "Todos", siempre parte ordenado y apilado por presentador
             unstackedPresenterInAll = null;
 
             if (newSelection && newSelection !== 'ALL') {
@@ -1998,6 +2061,9 @@
             timerTickInterval = setInterval(() => {
                 if (activeTimerPresenter && activeTimerStartMs !== null) {
                     updateTimerBadge();
+                    if (timingsModal && timingsModal.classList.contains('active')) {
+                        renderTimingsModalContent();
+                    }
                 }
             }, 250);
         }
@@ -2013,6 +2079,19 @@
 
         function closeTimingsModal() {
             timingsModal.classList.remove('active');
+        }
+
+        function deleteSingleTimingSession(presenterName, sessionIndex) {
+            const log = presentationLogs[presenterName];
+            if (!log || !Array.isArray(log.sessions) || sessionIndex < 0 || sessionIndex >= log.sessions.length) return;
+            log.sessions.splice(sessionIndex, 1);
+            log.totalMs = log.sessions.reduce((acc, s) => acc + (s.durationMs || 0), 0);
+            if (log.sessions.length === 0 && log.totalMs === 0) {
+                delete presentationLogs[presenterName];
+            }
+            savePresentationTimings();
+            updateTimerBadge();
+            renderTimingsModalContent();
         }
 
         function renderTimingsModalContent() {
@@ -2032,17 +2111,33 @@
                 const liveMs = isRunning ? Math.max(0, nowMs - activeTimerStartMs) : 0;
                 const totalMs = (log.totalMs || 0) + liveMs;
                 const sessions = Array.isArray(log.sessions) ? log.sessions : [];
+                const jsNameArg = escapeJsAttr(name);
 
-                const sessionsHtml = sessions.length
-                    ? sessions.slice().reverse().map((s, idx) => {
-                        const num = sessions.length - idx;
-                        return `
-                            <div class="timing-session-row">
-                                <span>Presentación #${num} (${formatClockTime(s.startedAt)} – ${formatClockTime(s.endedAt)})</span>
+                const activeRowHtml = isRunning
+                    ? `
+                        <div class="timing-session-row" style="border-color:#eab308; background:#fefce8;">
+                            <span><strong>En curso</strong> (inicio ${formatClockTime(activeTimerStartMs)})</span>
+                            <strong style="color:#855d00;">${formatDuration(liveMs)}</strong>
+                        </div>
+                    `
+                    : '';
+
+                const completedRowsHtml = sessions.slice().reverse().map((s, revIdx) => {
+                    const realIdx = sessions.length - 1 - revIdx;
+                    const num = realIdx + 1;
+                    return `
+                        <div class="timing-session-row">
+                            <span>Presentación #${num} (${formatClockTime(s.startedAt)} – ${formatClockTime(s.endedAt)})</span>
+                            <span style="display:inline-flex; align-items:center; gap:0.45rem;">
                                 <strong>${formatDuration(s.durationMs)}</strong>
-                            </div>
-                        `;
-                    }).join('')
+                                <button type="button" onclick="deleteSingleTimingSession('${jsNameArg}', ${realIdx})" title="Eliminar este registro" style="background:none; border:none; color:#9b1c2c; font-weight:700; cursor:pointer; padding:0 0.25rem; font-size:0.95rem;">&times;</button>
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+
+                const sessionsHtml = (activeRowHtml || completedRowsHtml)
+                    ? `${activeRowHtml}${completedRowsHtml}`
                     : `<div style="font-size:0.78rem; color:#64748b;">Sin presentaciones registradas aún.</div>`;
 
                 return `
@@ -2059,8 +2154,12 @@
             }).join('');
         }
 
-        function clearPresentationTimings() {
-            if (!confirm('¿Deseas borrar todo el historial de tiempos de presentación?\n\nEsta acción no se puede deshacer.')) return;
+        async function clearPresentationTimings() {
+            const confirmed = await showConfirm(
+                '¿Deseas borrar todo el historial de tiempos de presentación?\n\nEsta acción no se puede deshacer.',
+                'Borrar registro de tiempos'
+            );
+            if (!confirmed) return;
             presentationLogs = {};
             if (activeTimerPresenter) {
                 activeTimerStartMs = Date.now();
@@ -2075,10 +2174,8 @@
         function togglePresenterStack(presenterName) {
             if (selectedPresenter !== 'ALL') return;
             if (unstackedPresenterInAll === presenterName) {
-                // Si ya estaba desapilada, vuelve a apilarse
                 unstackedPresenterInAll = null;
             } else {
-                // Si se pincha la pila de otro presentador, la anterior desapilada se apila automáticamente
                 unstackedPresenterInAll = presenterName;
             }
             renderGallery();
@@ -2693,7 +2790,7 @@
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(metadataOnly));
                 return true;
             } catch (e) {
-                alert('No se pudo guardar el registro en el almacenamiento local del navegador.');
+                showNotice('No se pudo guardar el registro en el almacenamiento local del navegador.', 'Error de almacenamiento');
                 return false;
             }
         }
@@ -2786,7 +2883,7 @@
                 const text = await file.text();
                 const imported = JSON.parse(text);
                 if (!Array.isArray(imported)) {
-                    alert('El archivo JSON no tiene un formato válido.');
+                    await showNotice('El archivo JSON no tiene un formato válido.', 'Archivo inválido');
                     return;
                 }
 
@@ -2832,9 +2929,9 @@
                     return;
                 }
                 renderGallery();
-                alert(`Se importaron ${addedCount} proceso(s).`);
+                await showNotice(`Se importaron ${addedCount} proceso(s).`, 'Importación completada');
             } catch (err) {
-                alert('No se pudo leer el archivo JSON.');
+                await showNotice('No se pudo leer el archivo JSON.', 'Error de lectura');
             }
         });
 
@@ -2850,7 +2947,8 @@
                 ? `¿Deseas borrar todas las presentaciones de ${selectedPresenter} (${targets.length})?\n\nEsta acción no se puede deshacer.`
                 : `¿Deseas borrar todas las presentaciones del tablero (${targets.length})?\n\nEsta acción no se puede deshacer.`;
 
-            if (!confirm(confirmMsg)) return;
+            const confirmed = await showConfirm(confirmMsg, 'Borrar presentaciones');
+            if (!confirmed) return;
 
             const targetIds = new Set(targets.map(w => w.id));
             const keysToRemove = [];
@@ -3021,9 +3119,9 @@
 
         openFormBtn.addEventListener('click', openCreateModal);
 
-        function openCreateModal() {
+        async function openCreateModal() {
             if (!selectedPresenter) {
-                alert('Primero selecciona tu nombre en la lista desplegable superior.');
+                await showNotice('Primero selecciona tu nombre en la lista desplegable superior.', 'Selecciona un presentador');
                 document.getElementById('presenterSelect').focus();
                 return;
             }
@@ -3031,7 +3129,7 @@
                 ? (unstackedPresenterInAll || presenters[0])
                 : selectedPresenter;
             if (getPresenterWorkCount(targetPresenter) >= MAX_WORKS_PER_PRESENTER) {
-                alert(`${targetPresenter} ya alcanzó el límite máximo de ${MAX_WORKS_PER_PRESENTER} procesos.`);
+                await showNotice(`${targetPresenter} ya alcanzó el límite máximo de ${MAX_WORKS_PER_PRESENTER} procesos.`, 'Límite alcanzado');
                 return;
             }
             editingWorkId = null;
@@ -3101,7 +3199,7 @@
                 if (idx === -1) return;
                 const target = works[idx];
                 if (target.presenter !== presenter && getPresenterWorkCount(presenter) >= MAX_WORKS_PER_PRESENTER) {
-                    alert(`${presenter} ya tiene el máximo de ${MAX_WORKS_PER_PRESENTER} procesos.`);
+                    await showNotice(`${presenter} ya tiene el máximo de ${MAX_WORKS_PER_PRESENTER} procesos.`, 'Límite alcanzado');
                     return;
                 }
                 const backup = { ...target };
@@ -3125,12 +3223,12 @@
             }
 
             if (getPresenterWorkCount(presenter) >= MAX_WORKS_PER_PRESENTER) {
-                alert(`${presenter} ya alcanzó el límite máximo de ${MAX_WORKS_PER_PRESENTER} procesos.`);
+                await showNotice(`${presenter} ya alcanzó el límite máximo de ${MAX_WORKS_PER_PRESENTER} procesos.`, 'Límite alcanzado');
                 return;
             }
 
             if (!draftImages.length) {
-                alert('Por favor selecciona al menos una imagen.');
+                await showNotice('Por favor selecciona al menos una imagen.', 'Imagen requerida');
                 return;
             }
 
@@ -3148,7 +3246,7 @@
                 for (const key of imageKeys) {
                     await deleteImageFromDB(key);
                 }
-                alert('No se pudieron guardar las imágenes en IndexedDB. Verifica el espacio disponible del navegador.');
+                await showNotice('No se pudieron guardar las imágenes en IndexedDB. Verifica el espacio disponible del navegador.', 'Error al guardar');
                 return;
             }
 
@@ -3214,7 +3312,7 @@
                 for (const k of newKeys) {
                     await deleteImageFromDB(k);
                 }
-                alert('No se pudieron guardar las imágenes adicionales en IndexedDB.');
+                await showNotice('No se pudieron guardar las imágenes adicionales en IndexedDB.', 'Error al guardar');
                 pendingAddWorkId = null;
                 return;
             }
@@ -3275,7 +3373,7 @@
                 await putImageBlobInDB(newKey, processed[0].blob);
                 getOrCreateObjectUrl(newKey, processed[0].blob);
             } catch (dbErr) {
-                alert('No se pudo guardar la imagen de reemplazo en IndexedDB.');
+                await showNotice('No se pudo guardar la imagen de reemplazo en IndexedDB.', 'Error al guardar');
                 pendingReplaceTarget = null;
                 return;
             }
@@ -3313,7 +3411,11 @@
         async function deleteWorkById(workId) {
             const target = works.find(w => w.id === workId);
             const label = target?.name ? `"${target.name}"` : 'este proceso';
-            if (!confirm(`¿Deseas eliminar por completo la tarjeta de ${label}?\n\nEsta acción no se puede deshacer.`)) return;
+            const confirmed = await showConfirm(
+                `¿Deseas eliminar por completo la tarjeta de ${label}?\n\nEsta acción no se puede deshacer.`,
+                'Eliminar tarjeta'
+            );
+            if (!confirmed) return;
 
             const keysToRemove = target ? [...(target.imageKeys || [])] : [];
             works = works.filter(w => w.id !== workId);
@@ -3339,7 +3441,12 @@
                 return;
             }
 
-            if (!confirm('¿Deseas eliminar la imagen seleccionada de este proceso?\n\nEsta acción no se puede deshacer.')) return;
+            const confirmed = await showConfirm(
+                '¿Deseas eliminar la imagen seleccionada de este proceso?\n\nEsta acción no se puede deshacer.',
+                'Eliminar imagen'
+            );
+            if (!confirmed) return;
+
             const prevKeys = [...work.imageKeys];
             const removedKey = work.imageKeys[photoIdx];
             work.imageKeys.splice(photoIdx, 1);
@@ -3358,7 +3465,12 @@
             if (!work) return;
 
             if (work.imageKeys.length > 1) {
-                if (!confirm('¿Deseas eliminar esta imagen del proceso?\n\nEsta acción no se puede deshacer.')) return;
+                const confirmed = await showConfirm(
+                    '¿Deseas eliminar esta imagen del proceso?\n\nEsta acción no se puede deshacer.',
+                    'Eliminar imagen'
+                );
+                if (!confirmed) return;
+
                 const prevKeys = [...work.imageKeys];
                 const removedKey = work.imageKeys[currentPhotoIndex];
                 work.imageKeys.splice(currentPhotoIndex, 1);
@@ -3374,7 +3486,12 @@
                 return;
             }
 
-            if (!confirm('Esta es la única imagen del proceso. ¿Deseas eliminar la tarjeta completa del tablero?\n\nEsta acción no se puede deshacer.')) return;
+            const confirmed = await showConfirm(
+                'Esta es la única imagen del proceso. ¿Deseas eliminar la tarjeta completa del tablero?\n\nEsta acción no se puede deshacer.',
+                'Eliminar tarjeta'
+            );
+            if (!confirmed) return;
+
             const removedId = work.id;
             const keysToRemove = [...(work.imageKeys || [])];
             works = works.filter(w => w.id !== removedId);
