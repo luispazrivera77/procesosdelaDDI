@@ -173,8 +173,13 @@
             border: 1px solid #f1b8bf;
         }
 
-        .btn-danger:hover {
+        .btn-danger:hover:not(:disabled) {
             background-color: #fdf2f4;
+        }
+
+        .btn-danger:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
         }
 
         /* Tablero principal con imagen de fondo 5447202.jpg */
@@ -1172,6 +1177,7 @@
             <button class="btn btn-outline" id="exportJsonBtn" title="Descargar respaldo de procesos en archivo .json">Exportar</button>
             <button class="btn btn-outline" id="importJsonBtn" title="Cargar procesos desde un archivo .json">Importar</button>
             <button class="btn btn-outline" id="openNamesBtn" title="Asignar o editar nombres de los 8 presentadores">Nombres</button>
+            <button class="btn btn-danger" id="clearAllWorksBtn" title="Borrar todas las presentaciones (esta acción no se puede deshacer)">Borrar todo</button>
             <button class="btn btn-primary" id="openFormBtn">+ Cargar proceso</button>
         </div>
     </header>
@@ -1434,11 +1440,11 @@
         let pendingReplaceTarget = null;
         let draggedWorkId = null;
         let inactivityTimer = null;
-        let draftImages = []; // { blob, url }
+        let draftImages = [];
         let currentTourStep = 0;
 
         let idbPromise = null;
-        const imageUrlCache = new Map(); // imageKey -> objectURL
+        const imageUrlCache = new Map();
 
         function openImageDB() {
             if (idbPromise) return idbPromise;
@@ -1622,6 +1628,20 @@
             } else {
                 btn.textContent = 'Recoger tarjetas';
                 btn.classList.remove('is-active');
+            }
+        }
+
+        function updateClearAllButton() {
+            const btn = document.getElementById('clearAllWorksBtn');
+            if (!btn) return;
+            const targets = getWorksToClearAll();
+            btn.disabled = targets.length === 0;
+            if (!selectedPresenter || selectedPresenter === 'ALL') {
+                btn.textContent = 'Borrar todo';
+                btn.title = 'Borrar todas las presentaciones del tablero (esta acción no se puede deshacer)';
+            } else {
+                btn.textContent = `Borrar todo (${selectedPresenter})`;
+                btn.title = `Borrar todas las presentaciones de ${selectedPresenter} (esta acción no se puede deshacer)`;
             }
         }
 
@@ -1904,7 +1924,6 @@
                     const workId = w.id || Date.now() + idx;
                     let imageKeys = Array.isArray(w.imageKeys) ? [...w.imageKeys] : [];
 
-                    // Migración de imágenes Base64 heredadas en localStorage hacia IndexedDB
                     if (!imageKeys.length && Array.isArray(w.images) && w.images.length) {
                         migratedLegacyImages = true;
                         for (let pIdx = 0; pIdx < w.images.length; pIdx++) {
@@ -1942,7 +1961,6 @@
                 works = normalized;
                 await hydrateWorkImageUrls(works);
 
-                // Filtrar claves huérfanas si alguna imagen no existía en IndexedDB
                 let prunedMissing = false;
                 works.forEach(w => {
                     const validKeys = w.imageKeys.filter(k => imageUrlCache.has(k));
@@ -1986,6 +2004,13 @@
             if (!selectedPresenter) return [];
             if (selectedPresenter === 'ALL') return works;
             return works.filter(w => w.presenter === selectedPresenter);
+        }
+
+        function getWorksToClearAll() {
+            if (selectedPresenter && selectedPresenter !== 'ALL') {
+                return works.filter(w => w.presenter === selectedPresenter);
+            }
+            return works;
         }
 
         function getFullscreenWorks() {
@@ -2114,6 +2139,42 @@
                 alert('No se pudo leer el archivo JSON.');
             }
         });
+
+        // Borrar todas las presentaciones (con advertencia explícita de irreversible)
+        document.getElementById('clearAllWorksBtn').addEventListener('click', clearAllPresentations);
+
+        async function clearAllPresentations() {
+            const targets = getWorksToClearAll();
+            if (!targets.length) return;
+
+            const isScopedToPresenter = Boolean(selectedPresenter && selectedPresenter !== 'ALL');
+            const confirmMsg = isScopedToPresenter
+                ? `¿Deseas borrar todas las presentaciones de ${selectedPresenter} (${targets.length})?\n\nEsta acción no se puede deshacer.`
+                : `¿Deseas borrar todas las presentaciones del tablero (${targets.length})?\n\nEsta acción no se puede deshacer.`;
+
+            if (!confirm(confirmMsg)) return;
+
+            const targetIds = new Set(targets.map(w => w.id));
+            const keysToRemove = [];
+            targets.forEach(w => {
+                (w.imageKeys || []).forEach(k => keysToRemove.push(k));
+                delete cardActivePhoto[w.id];
+                delete collapsedCards[w.id];
+            });
+
+            works = works.filter(w => !targetIds.has(w.id));
+            saveToStorage();
+
+            for (const k of keysToRemove) {
+                await deleteImageFromDB(k);
+            }
+
+            if (fsViewer.classList.contains('active') && !getFullscreenWorks().length) {
+                closeFullscreen();
+            }
+
+            renderGallery();
+        }
 
         // Reordenar tarjetas con botones o arrastrar y soltar
         function moveWorkOrderById(workId, direction) {
@@ -2407,7 +2468,6 @@
                 return;
             }
 
-            // Ya se transfirieron las URLs a imageUrlCache, limpiamos el arreglo temporal del formulario
             draftImages = [];
             if (selectedPresenter && selectedPresenter !== 'ALL' && selectedPresenter !== presenter) {
                 selectedPresenter = presenter;
@@ -2548,8 +2608,10 @@
         }
 
         async function deleteWorkById(workId) {
-            if (!confirm('¿Deseas eliminar este proceso completo del tablero?')) return;
             const target = works.find(w => w.id === workId);
+            const label = target?.name ? `"${target.name}"` : 'este proceso';
+            if (!confirm(`¿Deseas eliminar por completo la tarjeta de ${label}?\n\nEsta acción no se puede deshacer.`)) return;
+
             const keysToRemove = target ? [...(target.imageKeys || [])] : [];
             works = works.filter(w => w.id !== workId);
             delete cardActivePhoto[workId];
@@ -2561,27 +2623,27 @@
             renderGallery();
         }
 
-        async function deleteCardPhotoOrWorkById(workId, photoIdx) {
+        async function deleteCardPhotoById(workId, photoIdx) {
             const idx = findWorkIndexById(workId);
             if (idx === -1) return;
             const work = works[idx];
 
-            if (work.imageKeys.length > 1) {
-                if (!confirm('¿Deseas eliminar la imagen seleccionada de este proceso?')) return;
-                const prevKeys = [...work.imageKeys];
-                const removedKey = work.imageKeys[photoIdx];
-                work.imageKeys.splice(photoIdx, 1);
-                if (!saveToStorage()) {
-                    work.imageKeys = prevKeys;
-                    return;
-                }
-                await deleteImageFromDB(removedKey);
-                cardActivePhoto[work.id] = Math.min(photoIdx, work.imageKeys.length - 1);
-                renderGallery();
+            if (work.imageKeys.length <= 1) {
+                await deleteWorkById(work.id);
                 return;
             }
 
-            await deleteWorkById(work.id);
+            if (!confirm('¿Deseas eliminar la imagen seleccionada de este proceso?\n\nEsta acción no se puede deshacer.')) return;
+            const prevKeys = [...work.imageKeys];
+            const removedKey = work.imageKeys[photoIdx];
+            work.imageKeys.splice(photoIdx, 1);
+            if (!saveToStorage()) {
+                work.imageKeys = prevKeys;
+                return;
+            }
+            await deleteImageFromDB(removedKey);
+            cardActivePhoto[work.id] = Math.min(photoIdx, work.imageKeys.length - 1);
+            renderGallery();
         }
 
         async function deleteCurrentFullscreenPhoto() {
@@ -2590,7 +2652,7 @@
             if (!work) return;
 
             if (work.imageKeys.length > 1) {
-                if (!confirm('¿Deseas eliminar esta imagen del proceso?')) return;
+                if (!confirm('¿Deseas eliminar esta imagen del proceso?\n\nEsta acción no se puede deshacer.')) return;
                 const prevKeys = [...work.imageKeys];
                 const removedKey = work.imageKeys[currentPhotoIndex];
                 work.imageKeys.splice(currentPhotoIndex, 1);
@@ -2606,7 +2668,7 @@
                 return;
             }
 
-            if (!confirm('Esta es la única imagen del proceso. ¿Deseas eliminar el proceso completo del tablero?')) return;
+            if (!confirm('Esta es la única imagen del proceso. ¿Deseas eliminar la tarjeta completa del tablero?\n\nEsta acción no se puede deshacer.')) return;
             const removedId = work.id;
             const keysToRemove = [...(work.imageKeys || [])];
             works = works.filter(w => w.id !== removedId);
@@ -2636,6 +2698,7 @@
             const visible = getVisibleWorks();
 
             updateCompactToggleButton();
+            updateClearAllButton();
 
             if (!selectedPresenter) {
                 counter.textContent = `Sin selección · ${works.length} en total`;
@@ -2687,7 +2750,12 @@
                        </div>`
                     : '';
 
-                const deleteLabel = totalPhotos > 1 ? 'Eliminar foto' : 'Eliminar proceso';
+                const deletePhotoBtnHtml = totalPhotos > 1
+                    ? `<button class="btn btn-danger btn-xs" onclick="deleteCardPhotoById(${work.id}, ${activeIdx})">
+                        Eliminar foto
+                       </button>`
+                    : '';
+
                 const isFirst = vIdx === 0;
                 const isLast = vIdx === visible.length - 1;
 
@@ -2736,8 +2804,9 @@
                                 <button class="btn btn-outline btn-xs" onclick="triggerAddImagesByWorkId(${work.id})">
                                     + Cargar más imágenes
                                 </button>
-                                <button class="btn btn-danger btn-xs" onclick="deleteCardPhotoOrWorkById(${work.id}, ${activeIdx})">
-                                    ${deleteLabel}
+                                ${deletePhotoBtnHtml}
+                                <button class="btn btn-danger btn-xs" onclick="deleteWorkById(${work.id})" title="Eliminar tarjeta completa (esta acción no se puede deshacer)">
+                                    Eliminar tarjeta
                                 </button>
                             </div>
                         </div>
