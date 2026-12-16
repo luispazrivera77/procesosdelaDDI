@@ -22,6 +22,12 @@
             --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
         }
 
+        @property --orbit-dist {
+            syntax: '<percentage>';
+            inherits: false;
+            initial-value: 0%;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -54,11 +60,33 @@
             box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
         }
 
+        @keyframes titleBacklightPulse {
+            0%, 100% {
+                color: #fef9c3;
+                text-shadow:
+                    0 0 8px rgba(250, 204, 21, 0.55),
+                    0 0 18px rgba(234, 179, 8, 0.35),
+                    0 2px 10px rgba(0, 0, 0, 0.75);
+            }
+            50% {
+                color: #ffffff;
+                text-shadow:
+                    0 0 14px rgba(254, 240, 138, 0.95),
+                    0 0 28px rgba(250, 204, 21, 0.75),
+                    0 0 46px rgba(234, 179, 8, 0.45),
+                    0 2px 12px rgba(0, 0, 0, 0.85);
+            }
+        }
+
         .header-title h1 {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: #ffffff;
-            letter-spacing: -0.01em;
+            font-size: 1.18rem;
+            font-weight: 800;
+            color: #fef9c3;
+            letter-spacing: 0.01em;
+            padding: 0.15rem 0.45rem;
+            border-radius: 6px;
+            background: radial-gradient(ellipse at center, rgba(250, 204, 21, 0.16) 0%, transparent 72%);
+            animation: titleBacklightPulse 2.4s infinite ease-in-out;
         }
 
         .header-actions {
@@ -183,29 +211,176 @@
         }
 
         /* Tablero principal con imagen de fondo 5447202.jpg */
+        @keyframes boardBacklightPulse {
+            0%, 100% {
+                border-color: rgba(250, 204, 21, 0.48);
+                box-shadow:
+                    inset 0 0 28px rgba(250, 204, 21, 0.12),
+                    inset 0 0 0 1px rgba(254, 240, 138, 0.18),
+                    0 0 22px rgba(250, 204, 21, 0.22),
+                    0 10px 28px rgba(0, 0, 0, 0.42);
+            }
+            50% {
+                border-color: rgba(254, 240, 138, 0.88);
+                box-shadow:
+                    inset 0 0 48px rgba(250, 204, 21, 0.24),
+                    inset 0 0 0 1px rgba(254, 240, 138, 0.38),
+                    0 0 38px rgba(250, 204, 21, 0.45),
+                    0 0 64px rgba(234, 179, 8, 0.24),
+                    0 12px 32px rgba(0, 0, 0, 0.48);
+            }
+        }
+
+        @keyframes boardGlowOverlayPulse {
+            0%, 100% {
+                opacity: 0.42;
+            }
+            50% {
+                opacity: 0.85;
+            }
+        }
+
+        @keyframes orbitPerimeterTravel {
+            0% {
+                --orbit-dist: 0%;
+                offset-distance: 0%;
+            }
+            100% {
+                --orbit-dist: 100%;
+                offset-distance: 100%;
+            }
+        }
+
         main {
+            position: relative;
+            isolation: isolate;
             flex: 1;
             width: calc(100% - 1.5rem);
             max-width: 1760px;
             margin: 0.85rem auto 1.25rem;
             padding: 1.15rem 1.3rem 1.5rem;
             border-radius: 12px;
-            border: 1px solid rgba(250, 204, 21, 0.35);
-            box-shadow:
-                inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-                0 10px 28px rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(250, 204, 21, 0.5);
             background-color: var(--board-dark);
             background-image:
                 linear-gradient(
                     180deg,
-                    rgba(14, 17, 22, 0.24) 0%,
-                    rgba(14, 17, 22, 0.38) 100%
+                    rgba(14, 17, 22, 0.22) 0%,
+                    rgba(14, 17, 22, 0.36) 100%
                 ),
                 url('5447202.jpg');
             background-size: cover, cover;
             background-position: center center, center center;
             background-repeat: no-repeat, no-repeat;
             background-attachment: scroll, fixed;
+            animation: boardBacklightPulse 3.2s infinite ease-in-out;
+        }
+
+        /* Retroiluminación suave sobre la imagen de fondo */
+        main::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(circle at 50% 42%, rgba(254, 240, 138, 0.18) 0%, rgba(250, 204, 21, 0.08) 45%, transparent 75%),
+                linear-gradient(135deg, rgba(250, 204, 21, 0.08) 0%, transparent 45%, rgba(234, 179, 8, 0.1) 100%);
+            mix-blend-mode: screen;
+            animation: boardGlowOverlayPulse 3.2s infinite ease-in-out;
+        }
+
+        main > :not(.border-light-orbit) {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Punto de luz y estela girando por todo el contorno de la imagen de fondo */
+        .border-light-orbit {
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            pointer-events: none;
+            z-index: 3;
+            overflow: visible;
+        }
+
+        .border-light-dot,
+        .border-trail-segment {
+            position: absolute;
+            border-radius: 50%;
+            offset-path: inset(0px round 12px);
+            offset-rotate: auto;
+            animation: orbitPerimeterTravel 9s linear infinite;
+        }
+
+        .border-light-dot {
+            width: 16px;
+            height: 16px;
+            margin-left: -8px;
+            margin-top: -8px;
+            z-index: 5;
+            background: radial-gradient(circle, #ffffff 0%, #fef08a 42%, #facc15 72%, transparent 100%);
+            box-shadow:
+                0 0 12px 4px #fef08a,
+                0 0 24px 8px rgba(250, 204, 21, 0.85),
+                0 0 42px 12px rgba(234, 179, 8, 0.55);
+            animation-delay: 0s;
+        }
+
+        .border-trail-segment {
+            background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(250, 204, 21, 0.55) 55%, transparent 100%);
+        }
+
+        .trail-1 {
+            width: 14px;
+            height: 14px;
+            margin-left: -7px;
+            margin-top: -7px;
+            opacity: 0.78;
+            box-shadow: 0 0 14px 4px rgba(250, 204, 21, 0.65);
+            animation-delay: -0.09s;
+        }
+
+        .trail-2 {
+            width: 12px;
+            height: 12px;
+            margin-left: -6px;
+            margin-top: -6px;
+            opacity: 0.58;
+            box-shadow: 0 0 12px 3px rgba(250, 204, 21, 0.5);
+            animation-delay: -0.18s;
+        }
+
+        .trail-3 {
+            width: 10px;
+            height: 10px;
+            margin-left: -5px;
+            margin-top: -5px;
+            opacity: 0.42;
+            box-shadow: 0 0 10px 2px rgba(234, 179, 8, 0.4);
+            animation-delay: -0.27s;
+        }
+
+        .trail-4 {
+            width: 8px;
+            height: 8px;
+            margin-left: -4px;
+            margin-top: -4px;
+            opacity: 0.26;
+            box-shadow: 0 0 8px 2px rgba(234, 179, 8, 0.28);
+            animation-delay: -0.36s;
+        }
+
+        .trail-5 {
+            width: 6px;
+            height: 6px;
+            margin-left: -3px;
+            margin-top: -3px;
+            opacity: 0.14;
+            box-shadow: 0 0 6px 1px rgba(234, 179, 8, 0.18);
+            animation-delay: -0.45s;
         }
 
         /* Estado Vacío */
@@ -1111,7 +1286,6 @@
             margin: 0 auto;
         }
 
-        /* Tira de miniaturas en pantalla completa (aparece y desaparece con el texto) */
         .fs-thumbs-strip {
             display: flex;
             align-items: center;
@@ -1256,6 +1430,15 @@
     </header>
 
     <main id="boardMain">
+        <div class="border-light-orbit" id="borderLightOrbit" aria-hidden="true">
+            <span class="border-trail-segment trail-5"></span>
+            <span class="border-trail-segment trail-4"></span>
+            <span class="border-trail-segment trail-3"></span>
+            <span class="border-trail-segment trail-2"></span>
+            <span class="border-trail-segment trail-1"></span>
+            <span class="border-light-dot" id="borderLightDot"></span>
+        </div>
+
         <div class="empty-state" id="emptyState">
             <h2 id="emptyTitle">Seleccione su nombre</h2>
             <p id="emptyDesc">Elige tu nombre en la barra superior para ver o cargar tus procesos (máximo 15 registros por presentador), o selecciona "Todos" para revisar el tablero completo.</p>
