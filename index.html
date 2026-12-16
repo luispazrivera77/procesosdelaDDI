@@ -1266,10 +1266,10 @@
                     <div class="form-group">
                         <label for="workType">Tipo de Proceso *</label>
                         <select id="workType" required>
-                            <option value="LE (Licitación Pública < 1.000 UTM)">LE (Licitación Pública &lt; 1.000 UTM)</option>
-                            <option value="LP (Licitación Pública >= 1.000 UTM)">LP (Licitación Pública &ge; 1.000 UTM)</option>
-                            <option value="LR (Licitación Privada)">LR (Licitación Privada)</option>
-                            <option value="LS (Licitación Servicios)">LS (Licitación Servicios)</option>
+                            <option value="LE Licitación Pública">LE Licitación Pública</option>
+                            <option value="LP Licitación Pública">LP Licitación Pública</option>
+                            <option value="LR Licitación Privada">LR Licitación Privada</option>
+                            <option value="LS Licitación Servicios">LS Licitación Servicios</option>
                             <option value="Compra Ágil">Compra Ágil</option>
                             <option value="Trato Directo">Trato Directo</option>
                             <option value="Convenio Marco">Convenio Marco</option>
@@ -1758,7 +1758,7 @@
                         name: w.name || '',
                         code: w.code || '',
                         role: w.role || 'Gestión',
-                        type: w.type || 'LE (Licitación Pública < 1.000 UTM)',
+                        type: w.type || 'LE Licitación Pública',
                         events: w.events || '',
                         images: Array.isArray(w.images) ? w.images : (w.image ? [w.image] : [])
                     })).filter(w => w.images.length > 0);
@@ -1849,7 +1849,7 @@
                         name: String(raw.name || '').trim(),
                         code: String(raw.code || '').trim(),
                         role: raw.role || 'Gestión',
-                        type: raw.type || 'LE (Licitación Pública < 1.000 UTM)',
+                        type: raw.type || 'LE Licitación Pública',
                         events: String(raw.events || '').trim(),
                         images: imgs
                     });
