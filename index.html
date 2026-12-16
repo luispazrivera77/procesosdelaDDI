@@ -123,6 +123,40 @@
             font-weight: 600;
         }
 
+        .timer-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(15, 23, 42, 0.85);
+            color: #e2e8f0;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            padding: 0.32rem 0.72rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            transition: all 0.2s ease;
+        }
+
+        .timer-badge.is-running {
+            background: rgba(250, 204, 21, 0.18);
+            color: #fef08a;
+            border-color: rgba(250, 204, 21, 0.85);
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.32);
+        }
+
+        .timer-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #64748b;
+        }
+
+        .timer-badge.is-running .timer-status-dot {
+            background: #facc15;
+            box-shadow: 0 0 8px #fef08a;
+        }
+
         /* Botones */
         .btn {
             padding: 0.48rem 0.9rem;
@@ -276,7 +310,6 @@
             animation: boardBacklightPulse 3.2s infinite ease-in-out;
         }
 
-        /* Retroiluminación suave sobre la imagen de fondo */
         main::before {
             content: '';
             position: absolute;
@@ -296,7 +329,6 @@
             z-index: 1;
         }
 
-        /* Punto de luz y estela girando por todo el contorno de la imagen de fondo */
         .border-light-orbit {
             position: absolute;
             inset: 0;
@@ -333,55 +365,11 @@
             background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(250, 204, 21, 0.55) 55%, transparent 100%);
         }
 
-        .trail-1 {
-            width: 14px;
-            height: 14px;
-            margin-left: -7px;
-            margin-top: -7px;
-            opacity: 0.78;
-            box-shadow: 0 0 14px 4px rgba(250, 204, 21, 0.65);
-            animation-delay: -0.09s;
-        }
-
-        .trail-2 {
-            width: 12px;
-            height: 12px;
-            margin-left: -6px;
-            margin-top: -6px;
-            opacity: 0.58;
-            box-shadow: 0 0 12px 3px rgba(250, 204, 21, 0.5);
-            animation-delay: -0.18s;
-        }
-
-        .trail-3 {
-            width: 10px;
-            height: 10px;
-            margin-left: -5px;
-            margin-top: -5px;
-            opacity: 0.42;
-            box-shadow: 0 0 10px 2px rgba(234, 179, 8, 0.4);
-            animation-delay: -0.27s;
-        }
-
-        .trail-4 {
-            width: 8px;
-            height: 8px;
-            margin-left: -4px;
-            margin-top: -4px;
-            opacity: 0.26;
-            box-shadow: 0 0 8px 2px rgba(234, 179, 8, 0.28);
-            animation-delay: -0.36s;
-        }
-
-        .trail-5 {
-            width: 6px;
-            height: 6px;
-            margin-left: -3px;
-            margin-top: -3px;
-            opacity: 0.14;
-            box-shadow: 0 0 6px 1px rgba(234, 179, 8, 0.18);
-            animation-delay: -0.45s;
-        }
+        .trail-1 { width: 14px; height: 14px; margin-left: -7px; margin-top: -7px; opacity: 0.78; box-shadow: 0 0 14px 4px rgba(250, 204, 21, 0.65); animation-delay: -0.09s; }
+        .trail-2 { width: 12px; height: 12px; margin-left: -6px; margin-top: -6px; opacity: 0.58; box-shadow: 0 0 12px 3px rgba(250, 204, 21, 0.5); animation-delay: -0.18s; }
+        .trail-3 { width: 10px; height: 10px; margin-left: -5px; margin-top: -5px; opacity: 0.42; box-shadow: 0 0 10px 2px rgba(234, 179, 8, 0.4); animation-delay: -0.27s; }
+        .trail-4 { width: 8px; height: 8px; margin-left: -4px; margin-top: -4px; opacity: 0.26; box-shadow: 0 0 8px 2px rgba(234, 179, 8, 0.28); animation-delay: -0.36s; }
+        .trail-5 { width: 6px; height: 6px; margin-left: -3px; margin-top: -3px; opacity: 0.14; box-shadow: 0 0 6px 1px rgba(234, 179, 8, 0.18); animation-delay: -0.45s; }
 
         /* Estado Vacío */
         .empty-state {
@@ -410,7 +398,7 @@
             font-size: 0.9rem;
         }
 
-        /* Galería compacta: 5 columnas en escritorio para 15 procesos (3 filas) */
+        /* Galería compacta */
         .gallery-grid {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -446,7 +434,6 @@
             box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45);
         }
 
-        /* Barra superior de orden y posición */
         .card-order-bar {
             display: flex;
             justify-content: space-between;
@@ -546,7 +533,6 @@
             opacity: 1;
         }
 
-        /* Tarjeta recogida: solo imagen + nombre del proceso */
         .work-card.collapsed .card-image-wrapper {
             height: 148px;
         }
@@ -673,9 +659,7 @@
             gap: 0.3rem;
         }
 
-        /* =====================================================================
-           TOUR GUIADO CON BURBUJAS RETROILUMINADAS Y PULSO DE LUZ
-        ===================================================================== */
+        /* Tour guiado */
         @keyframes backlightPulse {
             0%, 100% {
                 box-shadow:
@@ -771,18 +755,9 @@
             box-shadow: -3px -3px 10px rgba(250, 204, 21, 0.35);
         }
 
-        .tour-bubble[data-placement="bottom"]::before {
-            top: -8px;
-        }
-
-        .tour-bubble[data-placement="top"]::before {
-            bottom: -8px;
-            transform: rotate(225deg);
-        }
-
-        .tour-bubble[data-placement="center"]::before {
-            display: none;
-        }
+        .tour-bubble[data-placement="bottom"]::before { top: -8px; }
+        .tour-bubble[data-placement="top"]::before { bottom: -8px; transform: rotate(225deg); }
+        .tour-bubble[data-placement="center"]::before { display: none; }
 
         .tour-bubble-header {
             display: flex;
@@ -826,9 +801,7 @@
             padding: 0.1rem 0.25rem;
         }
 
-        .tour-close-x:hover {
-            color: #fef08a;
-        }
+        .tour-close-x:hover { color: #fef08a; }
 
         .tour-bubble-title {
             font-size: 1rem;
@@ -845,9 +818,7 @@
             margin-bottom: 0.9rem;
         }
 
-        .tour-bubble-text strong {
-            color: #fef08a;
-        }
+        .tour-bubble-text strong { color: #fef08a; }
 
         .tour-bubble-footer {
             display: flex;
@@ -858,11 +829,7 @@
             padding-top: 0.7rem;
         }
 
-        .tour-dots {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
+        .tour-dots { display: flex; align-items: center; gap: 5px; }
 
         .tour-dot {
             width: 7px;
@@ -879,11 +846,7 @@
             box-shadow: 0 0 10px rgba(250, 204, 21, 0.9);
         }
 
-        .tour-nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
+        .tour-nav-actions { display: flex; align-items: center; gap: 0.4rem; }
 
         .btn-tour-ghost {
             background: rgba(255, 255, 255, 0.1);
@@ -901,10 +864,7 @@
             border-color: #fde047;
         }
 
-        .btn-tour-ghost:disabled {
-            opacity: 0.35;
-            cursor: not-allowed;
-        }
+        .btn-tour-ghost:disabled { opacity: 0.35; cursor: not-allowed; }
 
         .btn-tour-next {
             background: linear-gradient(135deg, #fef08a 0%, #facc15 55%, #eab308 100%);
@@ -918,9 +878,7 @@
             box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
         }
 
-        .btn-tour-next:hover {
-            box-shadow: 0 0 20px rgba(250, 204, 21, 0.85);
-        }
+        .btn-tour-next:hover { box-shadow: 0 0 20px rgba(250, 204, 21, 0.85); }
 
         /* Modales */
         .modal-overlay {
@@ -935,14 +893,12 @@
             padding: 1rem;
         }
 
-        .modal-overlay.active {
-            display: flex;
-        }
+        .modal-overlay.active { display: flex; }
 
         .modal-box {
             background: #ffffff;
             width: 100%;
-            max-width: 620px;
+            max-width: 680px;
             border-radius: 12px;
             border-top: 4px solid var(--gold-accent);
             padding: 2rem;
@@ -973,6 +929,60 @@
             color: var(--text-muted);
         }
 
+        .timing-summary-card {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.75rem;
+            background: #f8fafc;
+        }
+
+        .timing-summary-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .timing-presenter-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--accent);
+        }
+
+        .timing-total-pill {
+            font-weight: 700;
+            font-size: 0.82rem;
+            font-variant-numeric: tabular-nums;
+            background: #fef3c7;
+            color: var(--gold-dark);
+            border: 1px solid rgba(202, 138, 4, 0.4);
+            padding: 0.18rem 0.55rem;
+            border-radius: 999px;
+        }
+
+        .timing-sessions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .timing-session-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.45rem;
+            background: #ffffff;
+            border-radius: 5px;
+            border: 1px solid #e2e8f0;
+            font-variant-numeric: tabular-nums;
+        }
+
         .presenters-config-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -994,13 +1004,8 @@
             gap: 1rem;
         }
 
-        .form-group {
-            margin-bottom: 1.15rem;
-        }
-
-        .form-group.full-width {
-            grid-column: 1 / -1;
-        }
+        .form-group { margin-bottom: 1.15rem; }
+        .form-group.full-width { grid-column: 1 / -1; }
 
         label {
             display: block;
@@ -1042,9 +1047,7 @@
             transition: border-color 0.2s;
         }
 
-        .file-upload-box:hover {
-            border-color: var(--gold-accent);
-        }
+        .file-upload-box:hover { border-color: var(--gold-accent); }
 
         .preview-grid {
             display: flex;
@@ -1076,9 +1079,7 @@
             overflow: hidden;
         }
 
-        .fullscreen-viewer.active {
-            display: flex;
-        }
+        .fullscreen-viewer.active { display: flex; }
 
         .fs-image-stage {
             width: 100vw;
@@ -1100,9 +1101,7 @@
             will-change: transform;
         }
 
-        .fullscreen-viewer img#fsImage.is-panning {
-            transition: none;
-        }
+        .fullscreen-viewer img#fsImage.is-panning { transition: none; }
 
         .fs-zoom-controls {
             display: inline-flex;
@@ -1131,14 +1130,8 @@
             transition: background 0.18s;
         }
 
-        .btn-zoom:hover:not(:disabled) {
-            background: rgba(255, 255, 255, 0.34);
-        }
-
-        .btn-zoom:disabled {
-            opacity: 0.35;
-            cursor: not-allowed;
-        }
+        .btn-zoom:hover:not(:disabled) { background: rgba(255, 255, 255, 0.34); }
+        .btn-zoom:disabled { opacity: 0.35; cursor: not-allowed; }
 
         .fs-zoom-level {
             color: #ffffff;
@@ -1202,9 +1195,7 @@
             transition: background 0.2s;
         }
 
-        .btn-back-gallery:hover {
-            background: #ffffff;
-        }
+        .btn-back-gallery:hover { background: #ffffff; }
 
         .btn-fs-action {
             background: rgba(255, 255, 255, 0.18);
@@ -1218,9 +1209,7 @@
             transition: background 0.2s;
         }
 
-        .btn-fs-action:hover {
-            background: rgba(255, 255, 255, 0.3);
-        }
+        .btn-fs-action:hover { background: rgba(255, 255, 255, 0.3); }
 
         .btn-fs-danger {
             background: rgba(155, 28, 44, 0.45);
@@ -1234,9 +1223,7 @@
             transition: background 0.2s;
         }
 
-        .btn-fs-danger:hover {
-            background: rgba(155, 28, 44, 0.7);
-        }
+        .btn-fs-danger:hover { background: rgba(155, 28, 44, 0.7); }
 
         .fs-slide-counter {
             color: #ffffff;
@@ -1267,10 +1254,7 @@
             transition: background 0.2s;
         }
 
-        .fs-nav-btn:hover {
-            background: rgba(255, 255, 255, 0.4);
-        }
-
+        .fs-nav-btn:hover { background: rgba(255, 255, 255, 0.4); }
         .fs-prev { left: 1.5rem; }
         .fs-next { right: 1.5rem; }
 
@@ -1297,9 +1281,7 @@
             scrollbar-color: rgba(250, 204, 21, 0.55) transparent;
         }
 
-        .fs-thumbs-strip:empty {
-            display: none;
-        }
+        .fs-thumbs-strip:empty { display: none; }
 
         .fs-thumb-btn {
             position: relative;
@@ -1418,7 +1400,12 @@
         </div>
         <div class="header-actions">
             <select class="presenter-select" id="presenterSelect" title="Selecciona el presentador"></select>
+            <span class="timer-badge" id="timerBadge" title="Cronómetro automático de presentación por usuario">
+                <span class="timer-status-dot"></span>
+                <span id="timerText">Cronómetro: --:--</span>
+            </span>
             <span class="counter-badge" id="workCounter">0 / 15 procesos</span>
+            <button class="btn btn-outline" id="openTimingsBtn" title="Ver registro de duración de presentaciones por usuario">Tiempos</button>
             <button class="btn btn-outline" id="toggleCompactBtn" title="Recoger o expandir todas las tarjetas de procesos">Recoger tarjetas</button>
             <button class="btn btn-guide-trigger" id="startTourBtn" title="Iniciar guía paso a paso con burbujas indicadoras">Guía</button>
             <button class="btn btn-outline" id="exportJsonBtn" title="Descargar respaldo de procesos en archivo .json">Exportar</button>
@@ -1448,7 +1435,22 @@
         <div class="gallery-grid" id="galleryGrid"></div>
     </main>
 
-    <!-- Capa de Burbujas Indicadoras Paso a Paso (Retroiluminadas con Pulso de Luz) -->
+    <!-- Modal Registro de Tiempos por Presentador -->
+    <div class="modal-overlay" id="timingsModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>Registro de Tiempos de Presentación por Usuario</h2>
+                <button class="close-modal" onclick="closeTimingsModal()">&times;</button>
+            </div>
+            <div id="timingsContent"></div>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 1.1rem; flex-wrap: wrap;">
+                <button type="button" class="btn btn-danger" onclick="clearPresentationTimings()">Borrar registro de tiempos</button>
+                <button type="button" class="btn btn-primary" onclick="closeTimingsModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Capa de Burbujas Indicadoras Paso a Paso -->
     <div class="tour-layer" id="tourLayer" aria-live="polite">
         <div class="tour-spotlight" id="tourSpotlight"></div>
         <div class="tour-bubble" id="tourBubble" data-placement="bottom">
@@ -1630,6 +1632,7 @@
         const PRESENTERS_KEY = 'presentadores_normalizados_v1';
         const TOUR_SEEN_KEY = 'tour_burbujas_normalizado_v1';
         const COMPACT_CARDS_KEY = 'tarjetas_compactas_normalizadas_v1';
+        const TIMINGS_KEY = 'cronometro_presentaciones_v1';
 
         const IDB_NAME = 'PresentacionesDB';
         const IDB_VERSION = 1;
@@ -1643,7 +1646,7 @@
             {
                 targetId: 'presenterSelect',
                 title: '1. Selecciona tu nombre',
-                text: 'Elige tu nombre en este desplegable para ver o cargar tus procesos (hasta 15 por presentador), o selecciona <strong>Todos</strong> para revisar el tablero general.'
+                text: 'Elige tu nombre en este desplegable para ver o cargar tus procesos (hasta 15 por presentador) e iniciar automáticamente tu cronómetro, o selecciona <strong>Todos</strong>.'
             },
             {
                 targetId: 'openNamesBtn',
@@ -1700,8 +1703,216 @@
         let draftImages = [];
         let currentTourStep = 0;
 
+        // Estado del cronómetro automático por presentador
+        let presentationLogs = {}; // { [presenterName]: { totalMs: number, sessions: [{ startedAt, endedAt, durationMs }] } }
+        let activeTimerPresenter = null;
+        let activeTimerStartMs = null;
+        let timerTickInterval = null;
+
         let idbPromise = null;
         const imageUrlCache = new Map();
+
+        function formatDuration(ms) {
+            const totalSec = Math.max(0, Math.floor((ms || 0) / 1000));
+            const hrs = Math.floor(totalSec / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+            if (hrs > 0) {
+                return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function formatClockTime(ts) {
+            try {
+                return new Date(ts).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function ensurePresenterLogEntry(name) {
+            if (!presentationLogs[name]) {
+                presentationLogs[name] = { totalMs: 0, sessions: [] };
+            }
+            return presentationLogs[name];
+        }
+
+        function loadPresentationTimings() {
+            const raw = localStorage.getItem(TIMINGS_KEY);
+            if (!raw) {
+                presentationLogs = {};
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                presentationLogs = (parsed && typeof parsed === 'object') ? parsed : {};
+            } catch (e) {
+                presentationLogs = {};
+            }
+        }
+
+        function savePresentationTimings() {
+            try {
+                localStorage.setItem(TIMINGS_KEY, JSON.stringify(presentationLogs));
+            } catch (e) {
+                console.warn('No se pudo guardar el registro de tiempos:', e);
+            }
+        }
+
+        function stopActivePresenterTimer(nowMs = Date.now()) {
+            if (!activeTimerPresenter || activeTimerStartMs === null) {
+                activeTimerPresenter = null;
+                activeTimerStartMs = null;
+                updateTimerBadge();
+                return;
+            }
+
+            const elapsedMs = Math.max(0, nowMs - activeTimerStartMs);
+            const entry = ensurePresenterLogEntry(activeTimerPresenter);
+            entry.totalMs = (entry.totalMs || 0) + elapsedMs;
+            entry.sessions.push({
+                startedAt: activeTimerStartMs,
+                endedAt: nowMs,
+                durationMs: elapsedMs
+            });
+
+            savePresentationTimings();
+            activeTimerPresenter = null;
+            activeTimerStartMs = null;
+            updateTimerBadge();
+        }
+
+        function startPresenterTimer(presenterName, nowMs = Date.now()) {
+            if (!presenterName || presenterName === 'ALL') {
+                stopActivePresenterTimer(nowMs);
+                return;
+            }
+            if (activeTimerPresenter === presenterName && activeTimerStartMs !== null) {
+                updateTimerBadge();
+                return;
+            }
+            if (activeTimerPresenter && activeTimerPresenter !== presenterName) {
+                stopActivePresenterTimer(nowMs);
+            }
+            ensurePresenterLogEntry(presenterName);
+            activeTimerPresenter = presenterName;
+            activeTimerStartMs = nowMs;
+            updateTimerBadge();
+        }
+
+        function handlePresenterSelectionChange(newSelection) {
+            const nowMs = Date.now();
+            if (activeTimerPresenter && activeTimerPresenter !== newSelection) {
+                stopActivePresenterTimer(nowMs);
+            }
+            selectedPresenter = newSelection;
+            if (newSelection && newSelection !== 'ALL') {
+                startPresenterTimer(newSelection, nowMs);
+            } else {
+                updateTimerBadge();
+            }
+            renderGallery();
+        }
+
+        function getCurrentActiveElapsedMs(nowMs = Date.now()) {
+            if (!activeTimerPresenter || activeTimerStartMs === null) return 0;
+            return Math.max(0, nowMs - activeTimerStartMs);
+        }
+
+        function updateTimerBadge() {
+            const badge = document.getElementById('timerBadge');
+            const textEl = document.getElementById('timerText');
+            if (!badge || !textEl) return;
+
+            if (activeTimerPresenter && activeTimerStartMs !== null) {
+                const currentElapsed = getCurrentActiveElapsedMs();
+                const savedTotal = presentationLogs[activeTimerPresenter]?.totalMs || 0;
+                badge.classList.add('is-running');
+                textEl.textContent = `${activeTimerPresenter}: ${formatDuration(currentElapsed)} (Total: ${formatDuration(savedTotal + currentElapsed)})`;
+            } else {
+                badge.classList.remove('is-running');
+                textEl.textContent = 'Cronómetro: detenido';
+            }
+        }
+
+        function startTimerLoop() {
+            if (timerTickInterval) clearInterval(timerTickInterval);
+            timerTickInterval = setInterval(() => {
+                if (activeTimerPresenter && activeTimerStartMs !== null) {
+                    updateTimerBadge();
+                }
+            }, 250);
+        }
+
+        // Modal de Registro de Tiempos
+        const timingsModal = document.getElementById('timingsModal');
+        document.getElementById('openTimingsBtn').addEventListener('click', openTimingsModal);
+
+        function openTimingsModal() {
+            renderTimingsModalContent();
+            timingsModal.classList.add('active');
+        }
+
+        function closeTimingsModal() {
+            timingsModal.classList.remove('active');
+        }
+
+        function renderTimingsModalContent() {
+            const container = document.getElementById('timingsContent');
+            if (!container) return;
+            const nowMs = Date.now();
+
+            const allNames = Array.from(new Set([
+                ...presenters,
+                ...Object.keys(presentationLogs),
+                ...(activeTimerPresenter ? [activeTimerPresenter] : [])
+            ]));
+
+            container.innerHTML = allNames.map(name => {
+                const log = presentationLogs[name] || { totalMs: 0, sessions: [] };
+                const isRunning = activeTimerPresenter === name && activeTimerStartMs !== null;
+                const liveMs = isRunning ? Math.max(0, nowMs - activeTimerStartMs) : 0;
+                const totalMs = (log.totalMs || 0) + liveMs;
+                const sessions = Array.isArray(log.sessions) ? log.sessions : [];
+
+                const sessionsHtml = sessions.length
+                    ? sessions.slice().reverse().map((s, idx) => {
+                        const num = sessions.length - idx;
+                        return `
+                            <div class="timing-session-row">
+                                <span>Presentación #${num} (${formatClockTime(s.startedAt)} – ${formatClockTime(s.endedAt)})</span>
+                                <strong>${formatDuration(s.durationMs)}</strong>
+                            </div>
+                        `;
+                    }).join('')
+                    : `<div style="font-size:0.78rem; color:#64748b;">Sin presentaciones registradas aún.</div>`;
+
+                return `
+                    <div class="timing-summary-card">
+                        <div class="timing-summary-top">
+                            <span class="timing-presenter-name">
+                                ${escapeHtml(name)} ${isRunning ? '<span style="color:#855d00; font-size:0.78rem;">(Presentando ahora...)</span>' : ''}
+                            </span>
+                            <span class="timing-total-pill">Total: ${formatDuration(totalMs)}</span>
+                        </div>
+                        <div class="timing-sessions-list">${sessionsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function clearPresentationTimings() {
+            if (!confirm('¿Deseas borrar todo el historial de tiempos de presentación?\n\nEsta acción no se puede deshacer.')) return;
+            presentationLogs = {};
+            if (activeTimerPresenter) {
+                activeTimerStartMs = Date.now();
+                ensurePresenterLogEntry(activeTimerPresenter);
+            }
+            savePresentationTimings();
+            updateTimerBadge();
+            renderTimingsModalContent();
+        }
 
         function openImageDB() {
             if (idbPromise) return idbPromise;
@@ -1939,7 +2150,7 @@
             ].join('');
 
             if (previousTop !== '' && previousTop !== 'ALL' && !presenters.includes(previousTop)) {
-                selectedPresenter = '';
+                handlePresenterSelectionChange('');
             }
             topSelect.value = selectedPresenter;
 
@@ -1971,19 +2182,27 @@
         document.addEventListener('DOMContentLoaded', async () => {
             loadPresenters();
             loadCompactPreference();
+            loadPresentationTimings();
+            startTimerLoop();
+            updateTimerBadge();
             await loadFromStorage();
             syncPresenterSelectors();
 
             const topSelect = document.getElementById('presenterSelect');
             topSelect.addEventListener('change', (e) => {
-                selectedPresenter = e.target.value;
-                renderGallery();
+                handlePresenterSelectionChange(e.target.value);
             });
 
             renderGallery();
 
             if (!localStorage.getItem(TOUR_SEEN_KEY)) {
                 setTimeout(() => startTour(0), 220);
+            }
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (activeTimerPresenter && activeTimerStartMs !== null) {
+                stopActivePresenterTimer(Date.now());
             }
         });
 
@@ -2146,6 +2365,27 @@
                 }
             });
 
+            const updatedLogs = {};
+            Object.keys(presentationLogs).forEach(key => {
+                const slotIdx = oldNames.indexOf(key);
+                const targetKey = slotIdx !== -1 ? newNames[slotIdx] : key;
+                if (updatedLogs[targetKey]) {
+                    updatedLogs[targetKey].totalMs += presentationLogs[key].totalMs || 0;
+                    updatedLogs[targetKey].sessions.push(...(presentationLogs[key].sessions || []));
+                } else {
+                    updatedLogs[targetKey] = presentationLogs[key];
+                }
+            });
+            presentationLogs = updatedLogs;
+            savePresentationTimings();
+
+            if (activeTimerPresenter) {
+                const activeSlot = oldNames.indexOf(activeTimerPresenter);
+                if (activeSlot !== -1) {
+                    activeTimerPresenter = newNames[activeSlot];
+                }
+            }
+
             if (selectedPresenter && selectedPresenter !== 'ALL') {
                 const selIdx = oldNames.indexOf(selectedPresenter);
                 if (selIdx !== -1) {
@@ -2157,6 +2397,7 @@
             savePresenters();
             saveToStorage();
             syncPresenterSelectors();
+            updateTimerBadge();
             renderGallery();
             closeNamesModal();
         });
@@ -2285,7 +2526,7 @@
             return works.findIndex(w => w.id === workId);
         }
 
-        // Exportar e Importar respaldo JSON con imágenes embebidas para portabilidad
+        // Exportar e Importar respaldo JSON
         document.getElementById('exportJsonBtn').addEventListener('click', async () => {
             const listToExport = selectedPresenter === 'ALL' ? works : getVisibleWorks();
             const defaultFileName = selectedPresenter === 'ALL'
@@ -2397,7 +2638,7 @@
             }
         });
 
-        // Borrar todas las presentaciones (con advertencia explícita de irreversible)
+        // Borrar todas las presentaciones
         document.getElementById('clearAllWorksBtn').addEventListener('click', clearAllPresentations);
 
         async function clearAllPresentations() {
@@ -2433,7 +2674,6 @@
             renderGallery();
         }
 
-        // Reordenar tarjetas con botones o arrastrar y soltar
         function moveWorkOrderById(workId, direction) {
             const currentGlobalIdx = findWorkIndexById(workId);
             if (currentGlobalIdx === -1) return;
@@ -2727,14 +2967,14 @@
 
             draftImages = [];
             if (selectedPresenter && selectedPresenter !== 'ALL' && selectedPresenter !== presenter) {
-                selectedPresenter = presenter;
                 document.getElementById('presenterSelect').value = presenter;
+                handlePresenterSelectionChange(presenter);
+            } else {
+                renderGallery();
             }
-            renderGallery();
             closeModal();
         });
 
-        // Cargar más imágenes a un proceso
         const addMoreInput = document.getElementById('addMoreImagesInput');
 
         function triggerAddImagesByWorkId(workId) {
@@ -2798,7 +3038,6 @@
             pendingAddWorkId = null;
         });
 
-        // Reemplazar imagen activa
         const replaceInput = document.getElementById('replaceImageInput');
 
         function triggerReplaceImageByWorkId(workId, photoIdx) {
@@ -3072,7 +3311,7 @@
             }).join('');
         }
 
-        // --- Pantalla Completa Real del Navegador, Zoom, Desplazamiento y Desvanecimiento ---
+        // --- Pantalla Completa ---
         const fsViewer = document.getElementById('fullscreenViewer');
         const fsOverlay = document.getElementById('fsOverlayUI');
         const fsImage = document.getElementById('fsImage');
