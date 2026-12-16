@@ -1266,10 +1266,10 @@
                     <div class="form-group">
                         <label for="workType">Tipo de Proceso *</label>
                         <select id="workType" required>
-                            <option value="LE Licitación Pública">LE Licitación Pública</option>
-                            <option value="LP Licitación Pública">LP Licitación Pública</option>
-                            <option value="LR Licitación Privada">LR Licitación Privada</option>
-                            <option value="LS Licitación Servicios">LS Licitación Servicios</option>
+                            <option value="LE">LE</option>
+                            <option value="LP">LP</option>
+                            <option value="LR">LR</option>
+                            <option value="LS">LS</option>
                             <option value="Compra Ágil">Compra Ágil</option>
                             <option value="Trato Directo">Trato Directo</option>
                             <option value="Convenio Marco">Convenio Marco</option>
@@ -1440,6 +1440,15 @@
                 .toLowerCase()
                 .replace(/[^a-z0-9]+/g, '_')
                 .replace(/^_+|_+$/g, '') || 'presentador';
+        }
+
+        function normalizeWorkType(rawVal) {
+            const val = String(rawVal || '').trim();
+            if (/^LE\b/i.test(val)) return 'LE';
+            if (/^LP\b/i.test(val)) return 'LP';
+            if (/^LR\b/i.test(val)) return 'LR';
+            if (/^LS\b/i.test(val)) return 'LS';
+            return val || 'LE';
         }
 
         function loadPresenters() {
@@ -1752,16 +1761,24 @@
             try {
                 const parsed = JSON.parse(saved);
                 if (Array.isArray(parsed)) {
-                    works = parsed.map((w, idx) => ({
-                        id: w.id || Date.now() + idx,
-                        presenter: normalizePresenter(w.presenter || w.inspector),
-                        name: w.name || '',
-                        code: w.code || '',
-                        role: w.role || 'Gestión',
-                        type: w.type || 'LE Licitación Pública',
-                        events: w.events || '',
-                        images: Array.isArray(w.images) ? w.images : (w.image ? [w.image] : [])
-                    })).filter(w => w.images.length > 0);
+                    let migrated = false;
+                    works = parsed.map((w, idx) => {
+                        const normalizedType = normalizeWorkType(w.type);
+                        if (w.type !== normalizedType) migrated = true;
+                        return {
+                            id: w.id || Date.now() + idx,
+                            presenter: normalizePresenter(w.presenter || w.inspector),
+                            name: w.name || '',
+                            code: w.code || '',
+                            role: w.role || 'Gestión',
+                            type: normalizedType,
+                            events: w.events || '',
+                            images: Array.isArray(w.images) ? w.images : (w.image ? [w.image] : [])
+                        };
+                    }).filter(w => w.images.length > 0);
+                    if (migrated) {
+                        saveToStorage();
+                    }
                 }
             } catch (e) {
                 works = [];
@@ -1849,7 +1866,7 @@
                         name: String(raw.name || '').trim(),
                         code: String(raw.code || '').trim(),
                         role: raw.role || 'Gestión',
-                        type: raw.type || 'LE Licitación Pública',
+                        type: normalizeWorkType(raw.type),
                         events: String(raw.events || '').trim(),
                         images: imgs
                     });
@@ -2034,7 +2051,7 @@
             document.getElementById('workName').value = work.name;
             document.getElementById('workId').value = work.code;
             document.getElementById('workRole').value = work.role;
-            document.getElementById('workType').value = work.type;
+            document.getElementById('workType').value = normalizeWorkType(work.type);
             document.getElementById('workEvents').value = work.events;
 
             modal.classList.add('active');
@@ -2064,7 +2081,7 @@
             const name = document.getElementById('workName').value.trim();
             const code = document.getElementById('workId').value.trim();
             const role = document.getElementById('workRole').value;
-            const type = document.getElementById('workType').value;
+            const type = normalizeWorkType(document.getElementById('workType').value);
             const events = document.getElementById('workEvents').value.trim();
 
             if (editingWorkId !== null) {
@@ -2385,7 +2402,7 @@
                                 <span class="badge badge-presenter">${escapeHtml(work.presenter)}</span>
                                 <span class="badge badge-id">ID: ${escapeHtml(work.code)}</span>
                                 <span class="badge badge-role">${escapeHtml(work.role)}</span>
-                                <span class="badge badge-type">${escapeHtml(work.type)}</span>
+                                <span class="badge badge-type">${escapeHtml(normalizeWorkType(work.type))}</span>
                             </div>
                             <h3 class="card-title">${escapeHtml(work.name)}</h3>
                             <p class="card-events">${escapeHtml(work.events)}</p>
@@ -2566,7 +2583,7 @@
             document.getElementById('fsBadgePresenter').textContent = work.presenter;
             document.getElementById('fsBadgeId').textContent = `ID: ${work.code}`;
             document.getElementById('fsBadgeRole').textContent = work.role;
-            document.getElementById('fsBadgeType').textContent = work.type;
+            document.getElementById('fsBadgeType').textContent = normalizeWorkType(work.type);
             document.getElementById('fsCounter').textContent =
                 `Proceso ${currentFsVisibleIndex + 1} / ${visible.length} · Foto ${currentPhotoIndex + 1} / ${work.images.length}`;
 
