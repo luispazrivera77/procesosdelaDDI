@@ -398,8 +398,159 @@
             font-size: 0.9rem;
         }
 
-        /* Galería compacta */
+        /* Galería compacta y pilas por presentador */
         .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.85rem;
+            align-items: start;
+        }
+
+        .presenter-stacks-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .presenter-stack-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            min-width: 0;
+        }
+
+        .presenter-stack-group.is-unstacked {
+            grid-column: 1 / -1;
+            background: rgba(18, 22, 29, 0.72);
+            border: 1px solid rgba(250, 204, 21, 0.6);
+            border-radius: 10px;
+            padding: 0.85rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+        }
+
+        .stack-deck-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.97);
+            border: 1px solid rgba(250, 204, 21, 0.55);
+            border-radius: 9px;
+            overflow: hidden;
+            box-shadow:
+                0 5px 0 -2px #e5e7eb,
+                0 6px 0 -1px rgba(250, 204, 21, 0.45),
+                0 10px 0 -4px #cbd5e1,
+                0 11px 0 -3px rgba(250, 204, 21, 0.35),
+                0 14px 24px rgba(0, 0, 0, 0.36);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .stack-deck-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--gold-bright);
+            box-shadow:
+                0 6px 0 -2px #f3f4f6,
+                0 7px 0 -1px rgba(250, 204, 21, 0.75),
+                0 12px 0 -4px #d1d5db,
+                0 13px 0 -3px rgba(250, 204, 21, 0.55),
+                0 18px 30px rgba(0, 0, 0, 0.44);
+        }
+
+        .stack-deck-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.6rem;
+            background: linear-gradient(to right, #171b22, #272e3a);
+            border-bottom: 1px solid rgba(250, 204, 21, 0.45);
+            color: #fef9c3;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        .stack-deck-cover {
+            position: relative;
+            width: 100%;
+            height: 138px;
+            background-color: #181c22;
+            overflow: hidden;
+        }
+
+        .stack-deck-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .stack-count-tag {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(14, 17, 22, 0.88);
+            color: var(--gold-bright);
+            border: 1px solid rgba(250, 204, 21, 0.65);
+            padding: 0.18rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .stack-deck-overlay {
+            position: absolute;
+            inset: auto 0 0 0;
+            padding: 1.6rem 0.65rem 0.55rem;
+            background: linear-gradient(to top, rgba(12, 15, 20, 0.93) 0%, rgba(20, 24, 31, 0.68) 65%, transparent 100%);
+            color: #ffffff;
+        }
+
+        .stack-deck-presenter {
+            font-size: 0.92rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .stack-deck-sub {
+            font-size: 0.72rem;
+            color: #fde68a;
+            margin-top: 0.12rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stack-deck-footer {
+            padding: 0.48rem 0.6rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.35rem;
+            background: #ffffff;
+        }
+
+        .unstacked-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+            background: linear-gradient(to right, #181c24, #252c38);
+            border: 1px solid rgba(250, 204, 21, 0.55);
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            color: #fef9c3;
+        }
+
+        .unstacked-banner-title {
+            font-size: 0.86rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .unstacked-cards-grid {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
             gap: 0.85rem;
@@ -1368,11 +1519,13 @@
         }
 
         @media (max-width: 1320px) {
-            .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .gallery-grid, .unstacked-cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .presenter-stacks-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
 
         @media (max-width: 820px) {
-            .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .gallery-grid, .unstacked-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .presenter-stacks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
         @media (max-width: 560px) {
@@ -1384,7 +1537,7 @@
                 background-attachment: scroll, scroll;
             }
             .form-grid, .presenters-config-grid { grid-template-columns: 1fr; }
-            .gallery-grid { grid-template-columns: 1fr; }
+            .gallery-grid, .unstacked-cards-grid, .presenter-stacks-grid { grid-template-columns: 1fr; }
             .fs-title { font-size: 1.4rem; }
             .fs-description { font-size: 1rem; }
             .fs-bottom-caption { padding: 1.75rem 1.25rem; }
@@ -1646,7 +1799,7 @@
             {
                 targetId: 'presenterSelect',
                 title: '1. Selecciona tu nombre',
-                text: 'Elige tu nombre en este desplegable para ver o cargar tus procesos (hasta 15 por presentador) e iniciar automáticamente tu cronómetro, o selecciona <strong>Todos</strong>.'
+                text: 'Elige tu nombre en este desplegable para ver o cargar tus procesos (hasta 15 por presentador) e iniciar automáticamente tu cronómetro, o selecciona <strong>Todos</strong> para ver las pilas por presentador.'
             },
             {
                 targetId: 'openNamesBtn',
@@ -1660,8 +1813,8 @@
             },
             {
                 targetId: 'boardMain',
-                title: '4. Ordena y proyecta a pantalla completa',
-                text: 'Arrastra las tarjetas o usa sus flechas para ordenarlas. Al hacer clic en una foto se abre a <strong>pantalla completa</strong> con miniaturas navegables, zoom (<code>+</code> / <code>-</code>) y desvanecimiento automático tras 3,5 s.'
+                title: '4. Apila, desapila y proyecta a pantalla completa',
+                text: 'En <strong>Todos</strong>, las tarjetas se muestran apiladas por presentador por defecto: haz clic en una pila para desapilarla (apilando las demás). También puedes reordenar y abrir a <strong>pantalla completa</strong>.'
             },
             {
                 targetId: 'toggleCompactBtn',
@@ -1683,6 +1836,7 @@
         let presenters = [...DEFAULT_PRESENTERS];
         let works = [];
         let selectedPresenter = '';
+        let unstackedPresenterInAll = null; // Por defecto en "Todos" todo está apilado; al desapilar uno, los demás se apilan
         let fsPresenterLock = null;
         let cardActivePhoto = {};
         let collapsedCards = {};
@@ -1704,7 +1858,7 @@
         let currentTourStep = 0;
 
         // Estado del cronómetro automático por presentador
-        let presentationLogs = {}; // { [presenterName]: { totalMs: number, sessions: [{ startedAt, endedAt, durationMs }] } }
+        let presentationLogs = {};
         let activeTimerPresenter = null;
         let activeTimerStartMs = null;
         let timerTickInterval = null;
@@ -1807,6 +1961,9 @@
                 stopActivePresenterTimer(nowMs);
             }
             selectedPresenter = newSelection;
+            // Al entrar a "Todos", siempre parte ordenado y apilado por presentador
+            unstackedPresenterInAll = null;
+
             if (newSelection && newSelection !== 'ALL') {
                 startPresenterTimer(newSelection, nowMs);
             } else {
@@ -1912,6 +2069,42 @@
             savePresentationTimings();
             updateTimerBadge();
             renderTimingsModalContent();
+        }
+
+        // Apilar y desapilar por presentador en vista "Todos"
+        function togglePresenterStack(presenterName) {
+            if (selectedPresenter !== 'ALL') return;
+            if (unstackedPresenterInAll === presenterName) {
+                // Si ya estaba desapilada, vuelve a apilarse
+                unstackedPresenterInAll = null;
+            } else {
+                // Si se pincha la pila de otro presentador, la anterior desapilada se apila automáticamente
+                unstackedPresenterInAll = presenterName;
+            }
+            renderGallery();
+        }
+
+        function stackAllPresenters() {
+            unstackedPresenterInAll = null;
+            renderGallery();
+        }
+
+        function openFullscreenForPresenter(presenterName) {
+            const list = works.filter(w => w.presenter === presenterName);
+            if (!list.length) return;
+            if (tourLayer.classList.contains('active')) {
+                endTour();
+            }
+            fsPresenterLock = presenterName;
+            currentFsVisibleIndex = 0;
+            const firstWork = list[0];
+            currentPhotoIndex = Math.min(cardActivePhoto[firstWork.id] || 0, Math.max(0, firstWork.imageKeys.length - 1));
+            resetFsZoom();
+            updateFullscreenContent();
+            fsViewer.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            enterBrowserFullscreen();
+            resetInactivityTimer();
         }
 
         function openImageDB() {
@@ -2386,6 +2579,13 @@
                 }
             }
 
+            if (unstackedPresenterInAll) {
+                const unstackedSlot = oldNames.indexOf(unstackedPresenterInAll);
+                if (unstackedSlot !== -1) {
+                    unstackedPresenterInAll = newNames[unstackedSlot];
+                }
+            }
+
             if (selectedPresenter && selectedPresenter !== 'ALL') {
                 const selIdx = oldNames.indexOf(selectedPresenter);
                 if (selIdx !== -1) {
@@ -2661,6 +2861,9 @@
             });
 
             works = works.filter(w => !targetIds.has(w.id));
+            if (unstackedPresenterInAll && !works.some(w => w.presenter === unstackedPresenterInAll)) {
+                unstackedPresenterInAll = null;
+            }
             saveToStorage();
 
             for (const k of keysToRemove) {
@@ -2678,21 +2881,23 @@
             const currentGlobalIdx = findWorkIndexById(workId);
             if (currentGlobalIdx === -1) return;
 
-            if (selectedPresenter === 'ALL') {
-                const targetGlobalIdx = currentGlobalIdx + direction;
-                if (targetGlobalIdx < 0 || targetGlobalIdx >= works.length) return;
-                const [moved] = works.splice(currentGlobalIdx, 1);
-                works.splice(targetGlobalIdx, 0, moved);
-            } else if (selectedPresenter) {
+            const scopedPresenter = selectedPresenter === 'ALL' ? unstackedPresenterInAll : selectedPresenter;
+
+            if (scopedPresenter) {
                 const presIndices = [];
                 works.forEach((w, i) => {
-                    if (w.presenter === selectedPresenter) presIndices.push(i);
+                    if (w.presenter === scopedPresenter) presIndices.push(i);
                 });
                 const posInPres = presIndices.indexOf(currentGlobalIdx);
                 const targetPosInPres = posInPres + direction;
                 if (targetPosInPres < 0 || targetPosInPres >= presIndices.length) return;
 
                 const targetGlobalIdx = presIndices[targetPosInPres];
+                const [moved] = works.splice(currentGlobalIdx, 1);
+                works.splice(targetGlobalIdx, 0, moved);
+            } else {
+                const targetGlobalIdx = currentGlobalIdx + direction;
+                if (targetGlobalIdx < 0 || targetGlobalIdx >= works.length) return;
                 const [moved] = works.splice(currentGlobalIdx, 1);
                 works.splice(targetGlobalIdx, 0, moved);
             }
@@ -2822,7 +3027,9 @@
                 document.getElementById('presenterSelect').focus();
                 return;
             }
-            const targetPresenter = selectedPresenter === 'ALL' ? presenters[0] : selectedPresenter;
+            const targetPresenter = selectedPresenter === 'ALL'
+                ? (unstackedPresenterInAll || presenters[0])
+                : selectedPresenter;
             if (getPresenterWorkCount(targetPresenter) >= MAX_WORKS_PER_PRESENTER) {
                 alert(`${targetPresenter} ya alcanzó el límite máximo de ${MAX_WORKS_PER_PRESENTER} procesos.`);
                 return;
@@ -3112,6 +3319,9 @@
             works = works.filter(w => w.id !== workId);
             delete cardActivePhoto[workId];
             delete collapsedCards[workId];
+            if (unstackedPresenterInAll && !works.some(w => w.presenter === unstackedPresenterInAll)) {
+                unstackedPresenterInAll = null;
+            }
             saveToStorage();
             for (const k of keysToRemove) {
                 await deleteImageFromDB(k);
@@ -3170,6 +3380,9 @@
             works = works.filter(w => w.id !== removedId);
             delete cardActivePhoto[removedId];
             delete collapsedCards[removedId];
+            if (unstackedPresenterInAll && !works.some(w => w.presenter === unstackedPresenterInAll)) {
+                unstackedPresenterInAll = null;
+            }
             saveToStorage();
             for (const k of keysToRemove) {
                 await deleteImageFromDB(k);
@@ -3186,6 +3399,172 @@
             updateFullscreenContent();
         }
 
+        function renderWorkCardHtml(work, vIdx, totalInGroup, isSinglePresenterList) {
+            const totalPhotos = work.imageKeys.length;
+            const activeIdx = Math.min(cardActivePhoto[work.id] || 0, Math.max(0, totalPhotos - 1));
+            const mainImg = getWorkImageSrc(work, activeIdx);
+            const collapsed = isCardCollapsed(work.id);
+            const thumbsHtml = totalPhotos > 1
+                ? `<div class="thumbs-strip">
+                    ${work.imageKeys.map((_, pIdx) => `
+                        <img src="${getWorkImageSrc(work, pIdx)}"
+                             class="thumb-item ${pIdx === activeIdx ? 'active' : ''}"
+                             alt="Miniatura ${pIdx + 1}"
+                             onclick="selectCardPhoto(${work.id}, ${pIdx})">
+                    `).join('')}
+                   </div>`
+                : '';
+
+            const deletePhotoBtnHtml = totalPhotos > 1
+                ? `<button class="btn btn-danger btn-xs" onclick="deleteCardPhotoById(${work.id}, ${activeIdx})">
+                    Eliminar foto
+                   </button>`
+                : '';
+
+            const isFirst = vIdx === 0;
+            const isLast = vIdx === totalInGroup - 1;
+            const fsClickArg = isSinglePresenterList
+                ? `openFullscreen(${vIdx}, ${activeIdx})`
+                : `openFullscreenForWorkId(${work.id}, ${activeIdx})`;
+
+            return `
+                <article class="work-card ${collapsed ? 'collapsed' : ''}"
+                         draggable="true"
+                         ondragstart="handleDragStart(event, ${work.id})"
+                         ondragover="handleDragOver(event)"
+                         ondragleave="handleDragLeave(event)"
+                         ondrop="handleDrop(event, ${work.id})"
+                         ondragend="handleDragEnd(event)">
+                    <div class="card-order-bar" title="Arrastra para reordenar o usa las flechas">
+                        <span class="order-index">#${vIdx + 1} · Arrastrar</span>
+                        <div class="order-btns">
+                            <button type="button" class="btn-order" onclick="toggleSingleCardCollapse(${work.id})" title="${collapsed ? 'Expandir tarjeta' : 'Recoger tarjeta'}">${collapsed ? '&#9656;' : '&#9662;'}</button>
+                            <button type="button" class="btn-order" ${isFirst ? 'disabled' : ''} onclick="moveWorkOrderById(${work.id}, -1)" title="Mover antes">&larr;</button>
+                            <button type="button" class="btn-order" ${isLast ? 'disabled' : ''} onclick="moveWorkOrderById(${work.id}, 1)" title="Mover después">&rarr;</button>
+                        </div>
+                    </div>
+                    <div class="card-image-wrapper" onclick="${fsClickArg}">
+                        <img src="${mainImg}" alt="${escapeHtml(work.name)}">
+                        <span class="photo-count-pill">${activeIdx + 1} / ${totalPhotos}</span>
+                        <span class="fullscreen-hint">Pantalla completa</span>
+                        <div class="collapsed-title-overlay">${escapeHtml(work.name)}</div>
+                    </div>
+                    ${thumbsHtml}
+                    <div class="card-content">
+                        <div class="badges-row">
+                            <span class="badge badge-presenter">${escapeHtml(work.presenter)}</span>
+                            <span class="badge badge-id">ID: ${escapeHtml(work.code)}</span>
+                            <span class="badge badge-role">${escapeHtml(work.role)}</span>
+                            <span class="badge badge-type">${escapeHtml(normalizeWorkType(work.type))}</span>
+                        </div>
+                        <h3 class="card-title">${escapeHtml(work.name)}</h3>
+                        <p class="card-events">${escapeHtml(work.events)}</p>
+                        <div class="card-footer">
+                            <button class="btn btn-outline btn-xs" onclick="${fsClickArg}">
+                                Pantalla completa
+                            </button>
+                            <button class="btn btn-outline btn-xs" onclick="openEditModalByWorkId(${work.id})">
+                                Editar texto
+                            </button>
+                            <button class="btn btn-outline btn-xs" onclick="triggerReplaceImageByWorkId(${work.id}, ${activeIdx})">
+                                Reemplazar imagen
+                            </button>
+                            <button class="btn btn-outline btn-xs" onclick="triggerAddImagesByWorkId(${work.id})">
+                                + Cargar más imágenes
+                            </button>
+                            ${deletePhotoBtnHtml}
+                            <button class="btn btn-danger btn-xs" onclick="deleteWorkById(${work.id})" title="Eliminar tarjeta completa (esta acción no se puede deshacer)">
+                                Eliminar tarjeta
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function openFullscreenForWorkId(workId, photoIdx = 0) {
+            const work = works.find(w => w.id === workId);
+            if (!work) return;
+            if (tourLayer.classList.contains('active')) {
+                endTour();
+            }
+            fsPresenterLock = work.presenter;
+            const presenterWorks = getFullscreenWorks();
+            currentFsVisibleIndex = Math.max(0, presenterWorks.findIndex(w => w.id === work.id));
+            currentPhotoIndex = photoIdx;
+            resetFsZoom();
+            updateFullscreenContent();
+            fsViewer.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            enterBrowserFullscreen();
+            resetInactivityTimer();
+        }
+
+        function renderGroupedPresenterStacks() {
+            const grid = document.getElementById('galleryGrid');
+            grid.className = 'presenter-stacks-grid';
+
+            const groupedPresenters = presenters.filter(p => works.some(w => w.presenter === p));
+
+            grid.innerHTML = groupedPresenters.map((presenterName, pIdx) => {
+                const pWorks = works.filter(w => w.presenter === presenterName);
+                const isUnstacked = unstackedPresenterInAll === presenterName;
+                const leadWork = pWorks[0];
+                const leadActivePhoto = Math.min(cardActivePhoto[leadWork.id] || 0, Math.max(0, leadWork.imageKeys.length - 1));
+                const coverSrc = getWorkImageSrc(leadWork, leadActivePhoto);
+
+                if (!isUnstacked) {
+                    return `
+                        <section class="presenter-stack-group" data-presenter="${escapeHtml(presenterName)}">
+                            <div class="stack-deck-card" onclick="togglePresenterStack(${JSON.stringify(presenterName)})" title="Haz clic para desapilar las tarjetas de ${escapeHtml(presenterName)}">
+                                <div class="stack-deck-header">
+                                    <span>Pila #${pIdx + 1} · Apilada</span>
+                                    <span>${pWorks.length} ${pWorks.length === 1 ? 'proceso' : 'procesos'}</span>
+                                </div>
+                                <div class="stack-deck-cover">
+                                    <img src="${coverSrc}" alt="${escapeHtml(presenterName)}">
+                                    <span class="stack-count-tag">Mazo de ${pWorks.length}</span>
+                                    <div class="stack-deck-overlay">
+                                        <div class="stack-deck-presenter">${escapeHtml(presenterName)}</div>
+                                        <div class="stack-deck-sub">${escapeHtml(leadWork.name || leadWork.code || 'Presentación')}</div>
+                                    </div>
+                                </div>
+                                <div class="stack-deck-footer">
+                                    <button type="button" class="btn btn-primary btn-xs" onclick="event.stopPropagation(); togglePresenterStack(${JSON.stringify(presenterName)})">
+                                        Desapilar
+                                    </button>
+                                    <button type="button" class="btn btn-outline btn-xs" onclick="event.stopPropagation(); openFullscreenForPresenter(${JSON.stringify(presenterName)})">
+                                        Pantalla completa
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+                    `;
+                }
+
+                return `
+                    <section class="presenter-stack-group is-unstacked" data-presenter="${escapeHtml(presenterName)}">
+                        <div class="unstacked-banner">
+                            <div class="unstacked-banner-title">
+                                <span>Pila #${pIdx + 1} · ${escapeHtml(presenterName)} (${pWorks.length} ${pWorks.length === 1 ? 'proceso' : 'procesos'} desapilados)</span>
+                            </div>
+                            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-outline btn-xs" onclick="openFullscreenForPresenter(${JSON.stringify(presenterName)})">
+                                    Pantalla completa
+                                </button>
+                                <button type="button" class="btn btn-primary btn-xs" onclick="stackAllPresenters()">
+                                    Apilar presentador
+                                </button>
+                            </div>
+                        </div>
+                        <div class="unstacked-cards-grid">
+                            ${pWorks.map((w, idx) => renderWorkCardHtml(w, idx, pWorks.length, false)).join('')}
+                        </div>
+                    </section>
+                `;
+            }).join('');
+        }
+
         function renderGallery() {
             const grid = document.getElementById('galleryGrid');
             const emptyState = document.getElementById('emptyState');
@@ -3197,6 +3576,7 @@
             updateClearAllButton();
 
             if (!selectedPresenter) {
+                grid.className = 'gallery-grid';
                 counter.textContent = `Sin selección · ${works.length} en total`;
                 openFormBtn.disabled = true;
                 emptyState.style.display = 'block';
@@ -3218,6 +3598,7 @@
             }
 
             if (visible.length === 0) {
+                grid.className = 'gallery-grid';
                 emptyState.style.display = 'block';
                 document.getElementById('emptyTitle').textContent = selectedPresenter === 'ALL'
                     ? 'Tablero sin registros cargados'
@@ -3230,85 +3611,14 @@
             }
 
             emptyState.style.display = 'none';
-            grid.innerHTML = visible.map((work, vIdx) => {
-                const totalPhotos = work.imageKeys.length;
-                const activeIdx = Math.min(cardActivePhoto[work.id] || 0, Math.max(0, totalPhotos - 1));
-                const mainImg = getWorkImageSrc(work, activeIdx);
-                const collapsed = isCardCollapsed(work.id);
-                const thumbsHtml = totalPhotos > 1
-                    ? `<div class="thumbs-strip">
-                        ${work.imageKeys.map((_, pIdx) => `
-                            <img src="${getWorkImageSrc(work, pIdx)}"
-                                 class="thumb-item ${pIdx === activeIdx ? 'active' : ''}"
-                                 alt="Miniatura ${pIdx + 1}"
-                                 onclick="selectCardPhoto(${work.id}, ${pIdx})">
-                        `).join('')}
-                       </div>`
-                    : '';
 
-                const deletePhotoBtnHtml = totalPhotos > 1
-                    ? `<button class="btn btn-danger btn-xs" onclick="deleteCardPhotoById(${work.id}, ${activeIdx})">
-                        Eliminar foto
-                       </button>`
-                    : '';
+            if (selectedPresenter === 'ALL') {
+                renderGroupedPresenterStacks();
+                return;
+            }
 
-                const isFirst = vIdx === 0;
-                const isLast = vIdx === visible.length - 1;
-
-                return `
-                    <article class="work-card ${collapsed ? 'collapsed' : ''}"
-                             draggable="true"
-                             ondragstart="handleDragStart(event, ${work.id})"
-                             ondragover="handleDragOver(event)"
-                             ondragleave="handleDragLeave(event)"
-                             ondrop="handleDrop(event, ${work.id})"
-                             ondragend="handleDragEnd(event)">
-                        <div class="card-order-bar" title="Arrastra para reordenar o usa las flechas">
-                            <span class="order-index">#${vIdx + 1} · Arrastrar</span>
-                            <div class="order-btns">
-                                <button type="button" class="btn-order" onclick="toggleSingleCardCollapse(${work.id})" title="${collapsed ? 'Expandir tarjeta' : 'Recoger tarjeta'}">${collapsed ? '&#9656;' : '&#9662;'}</button>
-                                <button type="button" class="btn-order" ${isFirst ? 'disabled' : ''} onclick="moveWorkOrderById(${work.id}, -1)" title="Mover antes">&larr;</button>
-                                <button type="button" class="btn-order" ${isLast ? 'disabled' : ''} onclick="moveWorkOrderById(${work.id}, 1)" title="Mover después">&rarr;</button>
-                            </div>
-                        </div>
-                        <div class="card-image-wrapper" onclick="openFullscreen(${vIdx}, ${activeIdx})">
-                            <img src="${mainImg}" alt="${escapeHtml(work.name)}">
-                            <span class="photo-count-pill">${activeIdx + 1} / ${totalPhotos}</span>
-                            <span class="fullscreen-hint">Pantalla completa</span>
-                            <div class="collapsed-title-overlay">${escapeHtml(work.name)}</div>
-                        </div>
-                        ${thumbsHtml}
-                        <div class="card-content">
-                            <div class="badges-row">
-                                <span class="badge badge-presenter">${escapeHtml(work.presenter)}</span>
-                                <span class="badge badge-id">ID: ${escapeHtml(work.code)}</span>
-                                <span class="badge badge-role">${escapeHtml(work.role)}</span>
-                                <span class="badge badge-type">${escapeHtml(normalizeWorkType(work.type))}</span>
-                            </div>
-                            <h3 class="card-title">${escapeHtml(work.name)}</h3>
-                            <p class="card-events">${escapeHtml(work.events)}</p>
-                            <div class="card-footer">
-                                <button class="btn btn-outline btn-xs" onclick="openFullscreen(${vIdx}, ${activeIdx})">
-                                    Pantalla completa
-                                </button>
-                                <button class="btn btn-outline btn-xs" onclick="openEditModalByWorkId(${work.id})">
-                                    Editar texto
-                                </button>
-                                <button class="btn btn-outline btn-xs" onclick="triggerReplaceImageByWorkId(${work.id}, ${activeIdx})">
-                                    Reemplazar imagen
-                                </button>
-                                <button class="btn btn-outline btn-xs" onclick="triggerAddImagesByWorkId(${work.id})">
-                                    + Cargar más imágenes
-                                </button>
-                                ${deletePhotoBtnHtml}
-                                <button class="btn btn-danger btn-xs" onclick="deleteWorkById(${work.id})" title="Eliminar tarjeta completa (esta acción no se puede deshacer)">
-                                    Eliminar tarjeta
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
+            grid.className = 'gallery-grid';
+            grid.innerHTML = visible.map((work, vIdx) => renderWorkCardHtml(work, vIdx, visible.length, true)).join('');
         }
 
         // --- Pantalla Completa ---
