@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de procesos de licitaciones y obras</title>
+    <title>PRESENTACIÓN NORMALIZADA DE PROCESOS</title>
     <style>
         :root {
             --bg-color: #ffffff;
@@ -58,13 +58,7 @@
             font-size: 1.15rem;
             font-weight: 700;
             color: #ffffff;
-            letter-spacing: -0.02em;
-        }
-
-        .header-title p {
-            font-size: 0.78rem;
-            color: var(--gold-bright);
-            font-weight: 600;
+            letter-spacing: -0.01em;
         }
 
         .header-actions {
@@ -943,8 +937,7 @@
 
     <header>
         <div class="header-title">
-            <h1>Gestión de procesos de licitaciones</h1>
-            <p>DDI · Universidad de La Serena</p>
+            <h1>PRESENTACIÓN NORMALIZADA DE PROCESOS</h1>
         </div>
         <div class="header-actions">
             <select class="presenter-select" id="presenterSelect" title="Selecciona el presentador"></select>
@@ -1152,10 +1145,10 @@
             'Presentador 7',
             'Presentador 8'
         ];
-        const STORAGE_KEY = 'ddi_uls_obras_v5';
-        const PRESENTERS_KEY = 'ddi_uls_presentadores_v1';
-        const GUIDE_SEEN_KEY = 'ddi_uls_guide_seen_v1';
-        const COMPACT_CARDS_KEY = 'ddi_uls_compact_cards_v1';
+        const STORAGE_KEY = 'procesos_normalizados_v5';
+        const PRESENTERS_KEY = 'presentadores_normalizados_v1';
+        const GUIDE_SEEN_KEY = 'guia_vista_normalizada_v1';
+        const COMPACT_CARDS_KEY = 'tarjetas_compactas_normalizadas_v1';
 
         const FS_MIN_ZOOM = 1;
         const FS_MAX_ZOOM = 4;
@@ -1389,6 +1382,7 @@
 
         function loadFromStorage() {
             const saved = localStorage.getItem(STORAGE_KEY)
+                || localStorage.getItem('ddi_uls_obras_v5')
                 || localStorage.getItem('ddi_uls_obras_v4')
                 || localStorage.getItem('ddi_uls_obras_v3')
                 || localStorage.getItem('ddi_uls_obras_v2')
