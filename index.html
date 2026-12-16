@@ -1368,6 +1368,10 @@
         const TOUR_SEEN_KEY = 'tour_burbujas_normalizado_v1';
         const COMPACT_CARDS_KEY = 'tarjetas_compactas_normalizadas_v1';
 
+        const IDB_NAME = 'PresentacionesDB';
+        const IDB_VERSION = 1;
+        const IDB_STORE = 'images';
+
         const FS_MIN_ZOOM = 1;
         const FS_MAX_ZOOM = 4;
         const FS_PAN_STEP = 65;
@@ -1430,8 +1434,138 @@
         let pendingReplaceTarget = null;
         let draggedWorkId = null;
         let inactivityTimer = null;
-        let draftImages = [];
+        let draftImages = []; // { blob, url }
         let currentTourStep = 0;
+
+        let idbPromise = null;
+        const imageUrlCache = new Map(); // imageKey -> objectURL
+
+        function openImageDB() {
+            if (idbPromise) return idbPromise;
+            idbPromise = new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) {
+                    reject(new Error('IndexedDB no está disponible en este navegador.'));
+                    return;
+                }
+                const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+                req.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+            return idbPromise;
+        }
+
+        async function putImageBlobInDB(key, blob) {
+            const db = await openImageDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                const store = tx.objectStore(IDB_STORE);
+                store.put(blob, key);
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => reject(tx.error);
+                tx.onabort = () => reject(tx.error);
+            });
+        }
+
+        async function getImageBlobFromDB(key) {
+            const db = await openImageDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(IDB_STORE, 'readonly');
+                const store = tx.objectStore(IDB_STORE);
+                const req = store.get(key);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function deleteImageFromDB(key) {
+            if (!key) return;
+            revokeCachedImageUrl(key);
+            try {
+                const db = await openImageDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).delete(key);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (e) {
+                console.warn('No se pudo eliminar imagen de IndexedDB:', key, e);
+            }
+        }
+
+        function generateImageKey(workId, idx = 0) {
+            return `img_${workId}_${idx}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        }
+
+        function getOrCreateObjectUrl(key, blob) {
+            if (!blob) return '';
+            if (imageUrlCache.has(key)) {
+                return imageUrlCache.get(key);
+            }
+            const url = URL.createObjectURL(blob);
+            imageUrlCache.set(key, url);
+            return url;
+        }
+
+        function revokeCachedImageUrl(key) {
+            if (imageUrlCache.has(key)) {
+                URL.revokeObjectURL(imageUrlCache.get(key));
+                imageUrlCache.delete(key);
+            }
+        }
+
+        function getWorkImageSrc(work, idx) {
+            const key = work.imageKeys?.[idx];
+            if (!key) return '';
+            return imageUrlCache.get(key) || '';
+        }
+
+        async function hydrateWorkImageUrls(workList) {
+            const keys = new Set();
+            workList.forEach(w => {
+                (w.imageKeys || []).forEach(k => keys.add(k));
+            });
+            await Promise.all(Array.from(keys).map(async (key) => {
+                if (imageUrlCache.has(key)) return;
+                try {
+                    const blob = await getImageBlobFromDB(key);
+                    if (blob) {
+                        getOrCreateObjectUrl(key, blob);
+                    }
+                } catch (e) {
+                    console.warn('Error leyendo imagen de IndexedDB:', key, e);
+                }
+            }));
+        }
+
+        function dataUrlToBlob(dataUrl) {
+            const parts = String(dataUrl || '').split(',');
+            if (parts.length < 2) return null;
+            const mimeMatch = parts[0].match(/data:([^;]+);base64/i);
+            const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+            const byteString = atob(parts[1]);
+            const ab = new ArrayBuffer(byteString.length);
+            const ia = new Uint8Array(ab);
+            for (let i = 0; i < byteString.length; i++) {
+                ia[i] = byteString.charCodeAt(i);
+            }
+            return new Blob([ab], { type: mime });
+        }
+
+        function blobToDataUrl(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+        }
 
         function slugifyName(name) {
             return String(name || 'presentador')
@@ -1557,10 +1691,10 @@
             return presenters[0];
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             loadPresenters();
             loadCompactPreference();
-            loadFromStorage();
+            await loadFromStorage();
             syncPresenterSelectors();
 
             const topSelect = document.getElementById('presenterSelect');
@@ -1750,7 +1884,7 @@
             closeNamesModal();
         });
 
-        function loadFromStorage() {
+        async function loadFromStorage() {
             const saved = localStorage.getItem(STORAGE_KEY)
                 || localStorage.getItem('ddi_uls_obras_v5')
                 || localStorage.getItem('ddi_uls_obras_v4')
@@ -1760,37 +1894,90 @@
             if (!saved) return;
             try {
                 const parsed = JSON.parse(saved);
-                if (Array.isArray(parsed)) {
-                    let migrated = false;
-                    works = parsed.map((w, idx) => {
-                        const normalizedType = normalizeWorkType(w.type);
-                        if (w.type !== normalizedType) migrated = true;
-                        return {
-                            id: w.id || Date.now() + idx,
+                if (!Array.isArray(parsed)) return;
+
+                let migratedLegacyImages = false;
+                const normalized = [];
+
+                for (let idx = 0; idx < parsed.length; idx++) {
+                    const w = parsed[idx];
+                    const workId = w.id || Date.now() + idx;
+                    let imageKeys = Array.isArray(w.imageKeys) ? [...w.imageKeys] : [];
+
+                    // Migración de imágenes Base64 heredadas en localStorage hacia IndexedDB
+                    if (!imageKeys.length && Array.isArray(w.images) && w.images.length) {
+                        migratedLegacyImages = true;
+                        for (let pIdx = 0; pIdx < w.images.length; pIdx++) {
+                            const blob = dataUrlToBlob(w.images[pIdx]);
+                            if (blob) {
+                                const key = generateImageKey(workId, pIdx);
+                                await putImageBlobInDB(key, blob);
+                                imageKeys.push(key);
+                            }
+                        }
+                    } else if (!imageKeys.length && w.image) {
+                        migratedLegacyImages = true;
+                        const blob = dataUrlToBlob(w.image);
+                        if (blob) {
+                            const key = generateImageKey(workId, 0);
+                            await putImageBlobInDB(key, blob);
+                            imageKeys.push(key);
+                        }
+                    }
+
+                    if (imageKeys.length > 0) {
+                        normalized.push({
+                            id: workId,
                             presenter: normalizePresenter(w.presenter || w.inspector),
                             name: w.name || '',
                             code: w.code || '',
                             role: w.role || 'Gestión',
-                            type: normalizedType,
+                            type: normalizeWorkType(w.type),
                             events: w.events || '',
-                            images: Array.isArray(w.images) ? w.images : (w.image ? [w.image] : [])
-                        };
-                    }).filter(w => w.images.length > 0);
-                    if (migrated) {
-                        saveToStorage();
+                            imageKeys
+                        });
                     }
                 }
+
+                works = normalized;
+                await hydrateWorkImageUrls(works);
+
+                // Filtrar claves huérfanas si alguna imagen no existía en IndexedDB
+                let prunedMissing = false;
+                works.forEach(w => {
+                    const validKeys = w.imageKeys.filter(k => imageUrlCache.has(k));
+                    if (validKeys.length !== w.imageKeys.length) {
+                        w.imageKeys = validKeys;
+                        prunedMissing = true;
+                    }
+                });
+                works = works.filter(w => w.imageKeys.length > 0);
+
+                if (migratedLegacyImages || prunedMissing) {
+                    saveToStorage();
+                }
             } catch (e) {
+                console.error('Error cargando procesos:', e);
                 works = [];
             }
         }
 
         function saveToStorage() {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(works));
+                const metadataOnly = works.map(w => ({
+                    id: w.id,
+                    presenter: w.presenter,
+                    name: w.name,
+                    code: w.code,
+                    role: w.role,
+                    type: w.type,
+                    events: w.events,
+                    imageKeys: [...(w.imageKeys || [])]
+                }));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(metadataOnly));
                 return true;
             } catch (e) {
-                alert('El almacenamiento local del navegador está lleno por el tamaño de las imágenes. Intenta con menos fotos o imágenes más livianas.');
+                alert('No se pudo guardar el registro en el almacenamiento local del navegador.');
                 return false;
             }
         }
@@ -1816,16 +2003,45 @@
             return works.findIndex(w => w.id === workId);
         }
 
-        // Exportar e Importar respaldo JSON con nombre por defecto del presentador
-        document.getElementById('exportJsonBtn').addEventListener('click', () => {
-            const dataToExport = selectedPresenter === 'ALL' ? works : getVisibleWorks();
+        // Exportar e Importar respaldo JSON con imágenes embebidas para portabilidad
+        document.getElementById('exportJsonBtn').addEventListener('click', async () => {
+            const listToExport = selectedPresenter === 'ALL' ? works : getVisibleWorks();
             const defaultFileName = selectedPresenter === 'ALL'
                 ? 'procesos_todos_presentadores.json'
                 : selectedPresenter
                     ? `procesos_${slugifyName(selectedPresenter)}.json`
                     : 'procesos_seleccion.json';
 
-            const blob = new Blob([JSON.stringify(dataToExport, null, 2)], { type: 'application/json' });
+            const serialized = [];
+            for (const w of listToExport) {
+                const images = [];
+                for (const key of (w.imageKeys || [])) {
+                    let blob = null;
+                    try {
+                        blob = await getImageBlobFromDB(key);
+                    } catch (e) {
+                        blob = null;
+                    }
+                    if (blob) {
+                        images.push(await blobToDataUrl(blob));
+                    } else if (imageUrlCache.has(key)) {
+                        const resp = await fetch(imageUrlCache.get(key));
+                        images.push(await blobToDataUrl(await resp.blob()));
+                    }
+                }
+                serialized.push({
+                    id: w.id,
+                    presenter: w.presenter,
+                    name: w.name,
+                    code: w.code,
+                    role: w.role,
+                    type: normalizeWorkType(w.type),
+                    events: w.events,
+                    images
+                });
+            }
+
+            const blob = new Blob([JSON.stringify(serialized, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -1857,18 +2073,33 @@
                 for (const raw of imported) {
                     const pres = normalizePresenter(raw.presenter || raw.inspector);
                     if (getPresenterWorkCount(pres) >= MAX_WORKS_PER_PRESENTER) continue;
-                    const imgs = Array.isArray(raw.images) ? raw.images : (raw.image ? [raw.image] : []);
-                    if (!imgs.length) continue;
+                    const rawImgs = Array.isArray(raw.images) ? raw.images : (raw.image ? [raw.image] : []);
+                    if (!rawImgs.length) continue;
+
+                    const workId = Date.now() + Math.floor(Math.random() * 100000) + addedCount;
+                    const imageKeys = [];
+
+                    for (let i = 0; i < rawImgs.length; i++) {
+                        const blob = dataUrlToBlob(rawImgs[i]);
+                        if (blob) {
+                            const key = generateImageKey(workId, i);
+                            await putImageBlobInDB(key, blob);
+                            getOrCreateObjectUrl(key, blob);
+                            imageKeys.push(key);
+                        }
+                    }
+
+                    if (!imageKeys.length) continue;
 
                     works.push({
-                        id: Date.now() + Math.floor(Math.random() * 100000) + addedCount,
+                        id: workId,
                         presenter: pres,
                         name: String(raw.name || '').trim(),
                         code: String(raw.code || '').trim(),
                         role: raw.role || 'Gestión',
                         type: normalizeWorkType(raw.type),
                         events: String(raw.events || '').trim(),
-                        images: imgs
+                        imageKeys
                     });
                     addedCount++;
                 }
@@ -1962,7 +2193,7 @@
             });
         }
 
-        function compressImageFile(file) {
+        function compressImageToBlob(file) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = function(event) {
@@ -1987,7 +2218,13 @@
                         canvas.height = height;
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/jpeg', 0.82));
+                        canvas.toBlob((blob) => {
+                            if (blob) {
+                                resolve(blob);
+                            } else {
+                                reject(new Error('No se pudo comprimir la imagen.'));
+                            }
+                        }, 'image/jpeg', 0.82);
                     };
                     img.onerror = reject;
                     img.src = event.target.result;
@@ -1997,12 +2234,20 @@
             });
         }
 
+        function clearDraftImages() {
+            draftImages.forEach(item => {
+                if (item.url) URL.revokeObjectURL(item.url);
+            });
+            draftImages = [];
+        }
+
         async function processFilesList(fileList) {
             const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
             const results = [];
             for (const file of files) {
-                const compressed = await compressImageFile(file);
-                results.push(compressed);
+                const blob = await compressImageToBlob(file);
+                const url = URL.createObjectURL(blob);
+                results.push({ blob, url });
             }
             return results;
         }
@@ -2033,7 +2278,7 @@
             document.getElementById('workPresenter').value = targetPresenter;
             document.getElementById('imagePreviewGrid').innerHTML = '';
             document.getElementById('fileLabelText').textContent = 'Haz clic para seleccionar una o más imágenes (JPG, PNG, WEBP)';
-            draftImages = [];
+            clearDraftImages();
             modal.classList.add('active');
         }
 
@@ -2059,22 +2304,24 @@
 
         function closeModal() {
             editingWorkId = null;
+            clearDraftImages();
             modal.classList.remove('active');
         }
 
         document.getElementById('workImages').addEventListener('change', async function(e) {
             if (!e.target.files.length) return;
+            clearDraftImages();
             document.getElementById('fileLabelText').textContent = 'Procesando imágenes...';
             draftImages = await processFilesList(e.target.files);
             document.getElementById('fileLabelText').textContent = `${draftImages.length} imagen(es) seleccionada(s)`;
 
             const previewGrid = document.getElementById('imagePreviewGrid');
             previewGrid.innerHTML = draftImages
-                .map((src, i) => `<img src="${src}" class="preview-img" alt="Vista previa ${i + 1}">`)
+                .map((item, i) => `<img src="${item.url}" class="preview-img" alt="Vista previa ${i + 1}">`)
                 .join('');
         });
 
-        document.getElementById('workForm').addEventListener('submit', function(e) {
+        document.getElementById('workForm').addEventListener('submit', async function(e) {
             e.preventDefault();
 
             const presenter = document.getElementById('workPresenter').value;
@@ -2122,22 +2369,46 @@
                 return;
             }
 
+            const workId = Date.now();
+            const imageKeys = [];
+
+            try {
+                for (let i = 0; i < draftImages.length; i++) {
+                    const key = generateImageKey(workId, i);
+                    await putImageBlobInDB(key, draftImages[i].blob);
+                    getOrCreateObjectUrl(key, draftImages[i].blob);
+                    imageKeys.push(key);
+                }
+            } catch (dbErr) {
+                for (const key of imageKeys) {
+                    await deleteImageFromDB(key);
+                }
+                alert('No se pudieron guardar las imágenes en IndexedDB. Verifica el espacio disponible del navegador.');
+                return;
+            }
+
             const newWork = {
-                id: Date.now(),
+                id: workId,
                 presenter,
                 name,
                 code,
                 role,
                 type,
                 events,
-                images: [...draftImages]
+                imageKeys
             };
 
             works.push(newWork);
             if (!saveToStorage()) {
                 works.pop();
+                for (const key of imageKeys) {
+                    await deleteImageFromDB(key);
+                }
                 return;
             }
+
+            // Ya se transfirieron las URLs a imageUrlCache, limpiamos el arreglo temporal del formulario
+            draftImages = [];
             if (selectedPresenter && selectedPresenter !== 'ALL' && selectedPresenter !== presenter) {
                 selectedPresenter = presenter;
                 document.getElementById('presenterSelect').value = presenter;
@@ -2162,14 +2433,35 @@
             if (idx === -1) return;
             const targetWork = works[idx];
 
-            const added = await processFilesList(e.target.files);
-            if (!added.length) return;
+            const addedItems = await processFilesList(e.target.files);
+            if (!addedItems.length) return;
 
-            const prevLen = targetWork.images.length;
-            targetWork.images.push(...added);
+            const prevLen = targetWork.imageKeys.length;
+            const newKeys = [];
+
+            try {
+                for (let i = 0; i < addedItems.length; i++) {
+                    const key = generateImageKey(targetWork.id, prevLen + i);
+                    await putImageBlobInDB(key, addedItems[i].blob);
+                    getOrCreateObjectUrl(key, addedItems[i].blob);
+                    newKeys.push(key);
+                }
+            } catch (dbErr) {
+                for (const k of newKeys) {
+                    await deleteImageFromDB(k);
+                }
+                alert('No se pudieron guardar las imágenes adicionales en IndexedDB.');
+                pendingAddWorkId = null;
+                return;
+            }
+
+            targetWork.imageKeys.push(...newKeys);
 
             if (!saveToStorage()) {
-                targetWork.images.length = prevLen;
+                targetWork.imageKeys.length = prevLen;
+                for (const k of newKeys) {
+                    await deleteImageFromDB(k);
+                }
                 pendingAddWorkId = null;
                 return;
             }
@@ -2196,8 +2488,8 @@
             const idx = findWorkIndexById(workId);
             if (idx === -1) return;
             const work = works[idx];
-            if (!work.images.length) return;
-            const safePhotoIdx = Math.max(0, Math.min(photoIdx, work.images.length - 1));
+            if (!work.imageKeys.length) return;
+            const safePhotoIdx = Math.max(0, Math.min(photoIdx, work.imageKeys.length - 1));
             pendingReplaceTarget = { workId, photoIdx: safePhotoIdx };
             replaceInput.value = '';
             replaceInput.click();
@@ -2209,20 +2501,32 @@
             const idx = findWorkIndexById(workId);
             if (idx === -1) return;
             const targetWork = works[idx];
-            if (!targetWork.images[photoIdx]) return;
+            const oldKey = targetWork.imageKeys[photoIdx];
+            if (!oldKey) return;
 
             const processed = await processFilesList(e.target.files);
             if (!processed.length) return;
 
-            const prevImg = targetWork.images[photoIdx];
-            targetWork.images[photoIdx] = processed[0];
-
-            if (!saveToStorage()) {
-                targetWork.images[photoIdx] = prevImg;
+            const newKey = generateImageKey(targetWork.id, photoIdx);
+            try {
+                await putImageBlobInDB(newKey, processed[0].blob);
+                getOrCreateObjectUrl(newKey, processed[0].blob);
+            } catch (dbErr) {
+                alert('No se pudo guardar la imagen de reemplazo en IndexedDB.');
                 pendingReplaceTarget = null;
                 return;
             }
 
+            targetWork.imageKeys[photoIdx] = newKey;
+
+            if (!saveToStorage()) {
+                targetWork.imageKeys[photoIdx] = oldKey;
+                await deleteImageFromDB(newKey);
+                pendingReplaceTarget = null;
+                return;
+            }
+
+            await deleteImageFromDB(oldKey);
             cardActivePhoto[targetWork.id] = photoIdx;
             renderGallery();
 
@@ -2243,51 +2547,59 @@
             renderGallery();
         }
 
-        function deleteWorkById(workId) {
-            if (confirm('¿Deseas eliminar este proceso completo del tablero?')) {
-                works = works.filter(w => w.id !== workId);
-                delete cardActivePhoto[workId];
-                delete collapsedCards[workId];
-                saveToStorage();
-                renderGallery();
+        async function deleteWorkById(workId) {
+            if (!confirm('¿Deseas eliminar este proceso completo del tablero?')) return;
+            const target = works.find(w => w.id === workId);
+            const keysToRemove = target ? [...(target.imageKeys || [])] : [];
+            works = works.filter(w => w.id !== workId);
+            delete cardActivePhoto[workId];
+            delete collapsedCards[workId];
+            saveToStorage();
+            for (const k of keysToRemove) {
+                await deleteImageFromDB(k);
             }
+            renderGallery();
         }
 
-        function deleteCardPhotoOrWorkById(workId, photoIdx) {
+        async function deleteCardPhotoOrWorkById(workId, photoIdx) {
             const idx = findWorkIndexById(workId);
             if (idx === -1) return;
             const work = works[idx];
 
-            if (work.images.length > 1) {
+            if (work.imageKeys.length > 1) {
                 if (!confirm('¿Deseas eliminar la imagen seleccionada de este proceso?')) return;
-                const prevImages = [...work.images];
-                work.images.splice(photoIdx, 1);
+                const prevKeys = [...work.imageKeys];
+                const removedKey = work.imageKeys[photoIdx];
+                work.imageKeys.splice(photoIdx, 1);
                 if (!saveToStorage()) {
-                    work.images = prevImages;
+                    work.imageKeys = prevKeys;
                     return;
                 }
-                cardActivePhoto[work.id] = Math.min(photoIdx, work.images.length - 1);
+                await deleteImageFromDB(removedKey);
+                cardActivePhoto[work.id] = Math.min(photoIdx, work.imageKeys.length - 1);
                 renderGallery();
                 return;
             }
 
-            deleteWorkById(work.id);
+            await deleteWorkById(work.id);
         }
 
-        function deleteCurrentFullscreenPhoto() {
+        async function deleteCurrentFullscreenPhoto() {
             const visible = getFullscreenWorks();
             const work = visible[currentFsVisibleIndex];
             if (!work) return;
 
-            if (work.images.length > 1) {
+            if (work.imageKeys.length > 1) {
                 if (!confirm('¿Deseas eliminar esta imagen del proceso?')) return;
-                const prevImages = [...work.images];
-                work.images.splice(currentPhotoIndex, 1);
+                const prevKeys = [...work.imageKeys];
+                const removedKey = work.imageKeys[currentPhotoIndex];
+                work.imageKeys.splice(currentPhotoIndex, 1);
                 if (!saveToStorage()) {
-                    work.images = prevImages;
+                    work.imageKeys = prevKeys;
                     return;
                 }
-                currentPhotoIndex = Math.min(currentPhotoIndex, work.images.length - 1);
+                await deleteImageFromDB(removedKey);
+                currentPhotoIndex = Math.min(currentPhotoIndex, work.imageKeys.length - 1);
                 cardActivePhoto[work.id] = currentPhotoIndex;
                 renderGallery();
                 updateFullscreenContent();
@@ -2296,10 +2608,14 @@
 
             if (!confirm('Esta es la única imagen del proceso. ¿Deseas eliminar el proceso completo del tablero?')) return;
             const removedId = work.id;
+            const keysToRemove = [...(work.imageKeys || [])];
             works = works.filter(w => w.id !== removedId);
             delete cardActivePhoto[removedId];
             delete collapsedCards[removedId];
             saveToStorage();
+            for (const k of keysToRemove) {
+                await deleteImageFromDB(k);
+            }
             renderGallery();
 
             const remaining = getFullscreenWorks();
@@ -2356,13 +2672,14 @@
 
             emptyState.style.display = 'none';
             grid.innerHTML = visible.map((work, vIdx) => {
-                const activeIdx = Math.min(cardActivePhoto[work.id] || 0, work.images.length - 1);
-                const mainImg = work.images[activeIdx];
+                const totalPhotos = work.imageKeys.length;
+                const activeIdx = Math.min(cardActivePhoto[work.id] || 0, Math.max(0, totalPhotos - 1));
+                const mainImg = getWorkImageSrc(work, activeIdx);
                 const collapsed = isCardCollapsed(work.id);
-                const thumbsHtml = work.images.length > 1
+                const thumbsHtml = totalPhotos > 1
                     ? `<div class="thumbs-strip">
-                        ${work.images.map((imgSrc, pIdx) => `
-                            <img src="${imgSrc}"
+                        ${work.imageKeys.map((_, pIdx) => `
+                            <img src="${getWorkImageSrc(work, pIdx)}"
                                  class="thumb-item ${pIdx === activeIdx ? 'active' : ''}"
                                  alt="Miniatura ${pIdx + 1}"
                                  onclick="selectCardPhoto(${work.id}, ${pIdx})">
@@ -2370,7 +2687,7 @@
                        </div>`
                     : '';
 
-                const deleteLabel = work.images.length > 1 ? 'Eliminar foto' : 'Eliminar proceso';
+                const deleteLabel = totalPhotos > 1 ? 'Eliminar foto' : 'Eliminar proceso';
                 const isFirst = vIdx === 0;
                 const isLast = vIdx === visible.length - 1;
 
@@ -2392,7 +2709,7 @@
                         </div>
                         <div class="card-image-wrapper" onclick="openFullscreen(${vIdx}, ${activeIdx})">
                             <img src="${mainImg}" alt="${escapeHtml(work.name)}">
-                            <span class="photo-count-pill">${activeIdx + 1} / ${work.images.length}</span>
+                            <span class="photo-count-pill">${activeIdx + 1} / ${totalPhotos}</span>
                             <span class="fullscreen-hint">Pantalla completa</span>
                             <div class="collapsed-title-overlay">${escapeHtml(work.name)}</div>
                         </div>
@@ -2573,11 +2890,11 @@
         function updateFullscreenContent() {
             const visible = getFullscreenWorks();
             const work = visible[currentFsVisibleIndex];
-            if (!work || !work.images.length) return;
+            if (!work || !work.imageKeys.length) return;
 
             resetFsZoom();
-            currentPhotoIndex = Math.max(0, Math.min(currentPhotoIndex, work.images.length - 1));
-            fsImage.src = work.images[currentPhotoIndex];
+            currentPhotoIndex = Math.max(0, Math.min(currentPhotoIndex, work.imageKeys.length - 1));
+            fsImage.src = getWorkImageSrc(work, currentPhotoIndex);
             document.getElementById('fsTitle').textContent = work.name;
             document.getElementById('fsEvents').textContent = work.events;
             document.getElementById('fsBadgePresenter').textContent = work.presenter;
@@ -2585,7 +2902,7 @@
             document.getElementById('fsBadgeRole').textContent = work.role;
             document.getElementById('fsBadgeType').textContent = normalizeWorkType(work.type);
             document.getElementById('fsCounter').textContent =
-                `Proceso ${currentFsVisibleIndex + 1} / ${visible.length} · Foto ${currentPhotoIndex + 1} / ${work.images.length}`;
+                `Proceso ${currentFsVisibleIndex + 1} / ${visible.length} · Foto ${currentPhotoIndex + 1} / ${work.imageKeys.length}`;
 
             showOverlayAndResetTimer();
         }
@@ -2596,7 +2913,7 @@
             const currentWork = visible[currentFsVisibleIndex];
             const nextPhoto = currentPhotoIndex + step;
 
-            if (nextPhoto >= 0 && nextPhoto < currentWork.images.length) {
+            if (nextPhoto >= 0 && nextPhoto < currentWork.imageKeys.length) {
                 currentPhotoIndex = nextPhoto;
                 updateFullscreenContent();
                 return;
@@ -2617,7 +2934,7 @@
             const prevWorkIdx = currentFsVisibleIndex - 1;
             if (prevWorkIdx >= 0) {
                 currentFsVisibleIndex = prevWorkIdx;
-                currentPhotoIndex = visible[currentFsVisibleIndex].images.length - 1;
+                currentPhotoIndex = visible[currentFsVisibleIndex].imageKeys.length - 1;
                 updateFullscreenContent();
             }
         }
