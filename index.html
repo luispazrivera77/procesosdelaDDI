@@ -3500,6 +3500,13 @@
             resetInactivityTimer();
         }
 
+        function escapeJsAttr(str) {
+            return String(str || '')
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '&quot;');
+        }
+
         function renderGroupedPresenterStacks() {
             const grid = document.getElementById('galleryGrid');
             grid.className = 'presenter-stacks-grid';
@@ -3512,11 +3519,12 @@
                 const leadWork = pWorks[0];
                 const leadActivePhoto = Math.min(cardActivePhoto[leadWork.id] || 0, Math.max(0, leadWork.imageKeys.length - 1));
                 const coverSrc = getWorkImageSrc(leadWork, leadActivePhoto);
+                const jsArg = escapeJsAttr(presenterName);
 
                 if (!isUnstacked) {
                     return `
                         <section class="presenter-stack-group" data-presenter="${escapeHtml(presenterName)}">
-                            <div class="stack-deck-card" onclick="togglePresenterStack(${JSON.stringify(presenterName)})" title="Haz clic para desapilar las tarjetas de ${escapeHtml(presenterName)}">
+                            <div class="stack-deck-card" onclick="togglePresenterStack('${jsArg}')" title="Haz clic para desapilar las tarjetas de ${escapeHtml(presenterName)}">
                                 <div class="stack-deck-header">
                                     <span>Pila #${pIdx + 1} · Apilada</span>
                                     <span>${pWorks.length} ${pWorks.length === 1 ? 'proceso' : 'procesos'}</span>
@@ -3530,10 +3538,10 @@
                                     </div>
                                 </div>
                                 <div class="stack-deck-footer">
-                                    <button type="button" class="btn btn-primary btn-xs" onclick="event.stopPropagation(); togglePresenterStack(${JSON.stringify(presenterName)})">
+                                    <button type="button" class="btn btn-primary btn-xs" onclick="event.stopPropagation(); togglePresenterStack('${jsArg}')">
                                         Desapilar
                                     </button>
-                                    <button type="button" class="btn btn-outline btn-xs" onclick="event.stopPropagation(); openFullscreenForPresenter(${JSON.stringify(presenterName)})">
+                                    <button type="button" class="btn btn-outline btn-xs" onclick="event.stopPropagation(); openFullscreenForPresenter('${jsArg}')">
                                         Pantalla completa
                                     </button>
                                 </div>
@@ -3549,7 +3557,7 @@
                                 <span>Pila #${pIdx + 1} · ${escapeHtml(presenterName)} (${pWorks.length} ${pWorks.length === 1 ? 'proceso' : 'procesos'} desapilados)</span>
                             </div>
                             <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-                                <button type="button" class="btn btn-outline btn-xs" onclick="openFullscreenForPresenter(${JSON.stringify(presenterName)})">
+                                <button type="button" class="btn btn-outline btn-xs" onclick="openFullscreenForPresenter('${jsArg}')">
                                     Pantalla completa
                                 </button>
                                 <button type="button" class="btn btn-primary btn-xs" onclick="stackAllPresenters()">
