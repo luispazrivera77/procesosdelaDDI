@@ -1754,9 +1754,9 @@
                     </div>
 
                     <div class="form-group full-width" id="createImagesGroup">
-                        <label>Fotografías del Proceso (puedes seleccionar varias) *</label>
+                        <label>Fotografías del Proceso (opcional; si no subes, se usará 5447202.jpg)</label>
                         <div class="file-upload-box" onclick="document.getElementById('workImages').click()">
-                            <span id="fileLabelText">Haz clic para seleccionar una o más imágenes (JPG, PNG, WEBP)</span>
+                            <span id="fileLabelText">Opcional: haz clic para seleccionar una o más imágenes (JPG, PNG, WEBP)</span>
                             <input type="file" id="workImages" accept="image/*" multiple style="display:none">
                             <div id="imagePreviewGrid" class="preview-grid"></div>
                         </div>
@@ -1788,17 +1788,17 @@
                         <span class="fs-zoom-level" id="fsZoomLevel" onclick="resetFsZoom()" title="Restablecer zoom (100%)">100%</span>
                         <button type="button" class="btn-zoom" id="fsZoomInBtn" onclick="changeFsZoom(0.25)" title="Acercar (+)">+</button>
                     </div>
-                    <button class="btn-fs-action" onclick="openEditModalByWorkId(getFullscreenWorks()[currentFsVisibleIndex]?.id)">
+                    <button type="button" class="btn-fs-action" onclick="handleFsEditText(getFullscreenWorks()[currentFsVisibleIndex]?.id)" title="Salir de pantalla completa y editar texto">
                         Editar texto
                     </button>
-                    <button class="btn-fs-action" onclick="triggerReplaceImageByWorkId(getFullscreenWorks()[currentFsVisibleIndex]?.id, currentPhotoIndex)">
+                    <button type="button" class="btn-fs-action" onclick="handleFsReplaceImage(getFullscreenWorks()[currentFsVisibleIndex]?.id, currentPhotoIndex)" title="Salir de pantalla completa y reemplazar imagen">
                         Reemplazar imagen
                     </button>
-                    <button class="btn-fs-action" onclick="triggerAddImagesByWorkId(getFullscreenWorks()[currentFsVisibleIndex]?.id)">
+                    <button type="button" class="btn-fs-action" onclick="handleFsAddMoreImages(getFullscreenWorks()[currentFsVisibleIndex]?.id)" title="Salir de pantalla completa y cargar más imágenes">
                         + Cargar más imágenes
                     </button>
-                    <button class="btn-fs-danger" onclick="deleteCurrentFullscreenPhoto()">
-                        Eliminar
+                    <button type="button" class="btn-fs-danger" id="fsDeleteBtn" onclick="handleFsDeleteAction()" title="Salir de pantalla completa y eliminar">
+                        Quitar foto
                     </button>
                     <span class="fs-slide-counter" id="fsCounter">Proceso 1/1 · Foto 1/1</span>
                 </div>
@@ -1824,6 +1824,7 @@
     </div>
 
     <script>
+        const FALLBACK_IMAGE_SRC = '5447202.jpg';
         const MAX_WORKS_PER_PRESENTER = 15;
         const DEFAULT_PRESENTERS = [
             'Presentador 1',
@@ -1865,7 +1866,7 @@
             {
                 targetId: 'openFormBtn',
                 title: '3. Carga tus procesos e imágenes',
-                text: 'Pulsa <strong>+ Cargar proceso</strong> para registrar el ID, nombre, área/rol, tipo de proceso, acontecimientos y una o varias fotografías.'
+                text: 'Pulsa <strong>+ Cargar proceso</strong> para registrar el ID, nombre, área/rol, tipo de proceso, acontecimientos y fotografías (opcionales: si no subes, se mostrará <code>5447202.jpg</code>).'
             },
             {
                 targetId: 'boardMain',
@@ -2015,7 +2016,7 @@
             }
         }
 
-        const MIN_VALID_SESSION_MS = 3000; // Ignora cambios accidentales menores a 3 segundos
+        const MIN_VALID_SESSION_MS = 3000;
 
         function stopActivePresenterTimer(nowMs = Date.now()) {
             if (!activeTimerPresenter || activeTimerStartMs === null) {
@@ -2339,9 +2340,9 @@
         }
 
         function getWorkImageSrc(work, idx) {
-            const key = work.imageKeys?.[idx];
-            if (!key) return '';
-            return imageUrlCache.get(key) || '';
+            const key = work?.imageKeys?.[idx];
+            if (!key) return FALLBACK_IMAGE_SRC;
+            return imageUrlCache.get(key) || FALLBACK_IMAGE_SRC;
         }
 
         async function hydrateWorkImageUrls(workList) {
@@ -2784,18 +2785,16 @@
                         }
                     }
 
-                    if (imageKeys.length > 0) {
-                        normalized.push({
-                            id: workId,
-                            presenter: normalizePresenter(w.presenter || w.inspector),
-                            name: w.name || '',
-                            code: w.code || '',
-                            role: w.role || 'Gestión',
-                            type: normalizeWorkType(w.type),
-                            events: w.events || '',
-                            imageKeys
-                        });
-                    }
+                    normalized.push({
+                        id: workId,
+                        presenter: normalizePresenter(w.presenter || w.inspector),
+                        name: w.name || '',
+                        code: w.code || '',
+                        role: w.role || 'Gestión',
+                        type: normalizeWorkType(w.type),
+                        events: w.events || '',
+                        imageKeys
+                    });
                 }
 
                 works = normalized;
@@ -2809,7 +2808,6 @@
                         prunedMissing = true;
                     }
                 });
-                works = works.filter(w => w.imageKeys.length > 0);
 
                 if (migratedLegacyImages || prunedMissing) {
                     saveToStorage();
@@ -2941,7 +2939,6 @@
                 for (const raw of imported) {
                     const pres = normalizePresenter(raw.presenter || raw.inspector);
                     const rawImgs = Array.isArray(raw.images) ? raw.images : (raw.image ? [raw.image] : []);
-                    if (!rawImgs.length) continue;
 
                     const count = presenterCounts.get(pres) || 0;
                     if (count >= MAX_WORKS_PER_PRESENTER) {
@@ -2963,8 +2960,6 @@
                         }
                     }
 
-                    if (!imageKeys.length) continue;
-
                     presenterCounts.set(pres, count + 1);
                     preparedWorks.push({
                         id: workId,
@@ -2982,7 +2977,7 @@
                     for (const k of newlyCreatedKeys) {
                         await deleteImageFromDB(k);
                     }
-                    await showNotice('El archivo no contiene procesos válidos con imágenes para importar.', 'Sin cambios');
+                    await showNotice('El archivo no contiene procesos válidos para importar.', 'Sin cambios');
                     return;
                 }
 
@@ -3245,12 +3240,13 @@
             document.getElementById('formModalTitle').textContent = 'Registrar Nuevo Proceso';
             document.getElementById('submitFormBtn').textContent = 'Publicar en Tablero';
             document.getElementById('createImagesGroup').style.display = 'block';
-            document.getElementById('workImages').required = true;
+            document.getElementById('workImages').required = false;
             document.getElementById('workForm').reset();
             document.getElementById('workType').value = '';
             document.getElementById('workPresenter').value = targetPresenter;
             document.getElementById('imagePreviewGrid').innerHTML = '';
-            document.getElementById('fileLabelText').textContent = 'Haz clic para seleccionar una o más imágenes (JPG, PNG, WEBP)';
+            document.getElementById('fileLabelText').textContent =
+                'Opcional: haz clic para seleccionar imágenes (si no subes, se usará 5447202.jpg)';
             clearDraftImages();
             modal.classList.add('active');
         }
@@ -3338,27 +3334,24 @@
                 return;
             }
 
-            if (!draftImages.length) {
-                await showNotice('Por favor selecciona al menos una imagen.', 'Imagen requerida');
-                return;
-            }
-
             const workId = Date.now();
             const imageKeys = [];
 
-            try {
-                for (let i = 0; i < draftImages.length; i++) {
-                    const key = generateImageKey(workId, i);
-                    await putImageBlobInDB(key, draftImages[i].blob);
-                    getOrCreateObjectUrl(key, draftImages[i].blob);
-                    imageKeys.push(key);
+            if (draftImages.length > 0) {
+                try {
+                    for (let i = 0; i < draftImages.length; i++) {
+                        const key = generateImageKey(workId, i);
+                        await putImageBlobInDB(key, draftImages[i].blob);
+                        getOrCreateObjectUrl(key, draftImages[i].blob);
+                        imageKeys.push(key);
+                    }
+                } catch (dbErr) {
+                    for (const key of imageKeys) {
+                        await deleteImageFromDB(key);
+                    }
+                    await showNotice('No se pudieron guardar las imágenes en IndexedDB. Verifica el espacio disponible del navegador.', 'Error al guardar');
+                    return;
                 }
-            } catch (dbErr) {
-                for (const key of imageKeys) {
-                    await deleteImageFromDB(key);
-                }
-                await showNotice('No se pudieron guardar las imágenes en IndexedDB. Verifica el espacio disponible del navegador.', 'Error al guardar');
-                return;
             }
 
             const newWork = {
@@ -3463,7 +3456,10 @@
             const idx = findWorkIndexById(workId);
             if (idx === -1) return;
             const work = works[idx];
-            if (!work.imageKeys.length) return;
+            if (!work.imageKeys.length) {
+                triggerAddImagesByWorkId(workId);
+                return;
+            }
             const safePhotoIdx = Math.max(0, Math.min(photoIdx, work.imageKeys.length - 1));
             pendingReplaceTarget = { workId, photoIdx: safePhotoIdx };
             replaceInput.value = '';
@@ -3551,13 +3547,12 @@
             if (idx === -1) return;
             const work = works[idx];
 
-            if (work.imageKeys.length <= 1) {
-                await deleteWorkById(work.id);
-                return;
-            }
+            if (work.imageKeys.length === 0) return;
 
             const confirmed = await showConfirm(
-                '¿Deseas eliminar la imagen seleccionada de este proceso?\n\nEsta acción no se puede deshacer.',
+                work.imageKeys.length === 1
+                    ? '¿Deseas eliminar esta imagen? La tarjeta quedará con el fondo 5447202.jpg.\n\nEsta acción no se puede deshacer.'
+                    : '¿Deseas eliminar la imagen seleccionada de este proceso?\n\nEsta acción no se puede deshacer.',
                 'Eliminar imagen'
             );
             if (!confirmed) return;
@@ -3570,72 +3565,57 @@
                 return;
             }
             await deleteImageFromDB(removedKey);
-            cardActivePhoto[work.id] = Math.min(photoIdx, work.imageKeys.length - 1);
+            cardActivePhoto[work.id] = Math.max(0, Math.min(photoIdx, work.imageKeys.length - 1));
             renderGallery();
         }
 
-        async function deleteCurrentFullscreenPhoto() {
+        function exitFullscreenForAction() {
+            fsPresenterLock = null;
+            resetFsZoom();
+            fsViewer.classList.remove('active');
+            document.body.style.overflow = '';
+            clearTimeout(inactivityTimer);
+            exitBrowserFullscreen();
+        }
+
+        function handleFsEditText(workId) {
+            if (!workId) return;
+            exitFullscreenForAction();
+            openEditModalByWorkId(workId);
+        }
+
+        function handleFsReplaceImage(workId, photoIdx) {
+            if (!workId) return;
+            exitFullscreenForAction();
+            triggerReplaceImageByWorkId(workId, photoIdx);
+        }
+
+        function handleFsAddMoreImages(workId) {
+            if (!workId) return;
+            exitFullscreenForAction();
+            triggerAddImagesByWorkId(workId);
+        }
+
+        async function handleFsDeleteAction() {
             const visible = getFullscreenWorks();
             const work = visible[currentFsVisibleIndex];
             if (!work) return;
-
-            if (work.imageKeys.length > 1) {
-                const confirmed = await showConfirm(
-                    '¿Deseas eliminar esta imagen del proceso?\n\nEsta acción no se puede deshacer.',
-                    'Eliminar imagen'
-                );
-                if (!confirmed) return;
-
-                const prevKeys = [...work.imageKeys];
-                const removedKey = work.imageKeys[currentPhotoIndex];
-                work.imageKeys.splice(currentPhotoIndex, 1);
-                if (!saveToStorage()) {
-                    work.imageKeys = prevKeys;
-                    return;
-                }
-                await deleteImageFromDB(removedKey);
-                currentPhotoIndex = Math.min(currentPhotoIndex, work.imageKeys.length - 1);
-                cardActivePhoto[work.id] = currentPhotoIndex;
-                renderGallery();
-                updateFullscreenContent();
-                return;
+            const photoIdx = currentPhotoIndex;
+            exitFullscreenForAction();
+            if (work.imageKeys.length > 0) {
+                await deleteCardPhotoById(work.id, photoIdx);
+            } else {
+                await deleteWorkById(work.id);
             }
-
-            const confirmed = await showConfirm(
-                'Esta es la única imagen del proceso. ¿Deseas eliminar la tarjeta completa del tablero?\n\nEsta acción no se puede deshacer.',
-                'Eliminar tarjeta'
-            );
-            if (!confirmed) return;
-
-            const removedId = work.id;
-            const keysToRemove = [...(work.imageKeys || [])];
-            works = works.filter(w => w.id !== removedId);
-            delete cardActivePhoto[removedId];
-            delete collapsedCards[removedId];
-            if (unstackedPresenterInAll && !works.some(w => w.presenter === unstackedPresenterInAll)) {
-                unstackedPresenterInAll = null;
-            }
-            saveToStorage();
-            syncPresenterTimerWithWorks(Date.now());
-            for (const k of keysToRemove) {
-                await deleteImageFromDB(k);
-            }
-            renderGallery();
-
-            const remaining = getFullscreenWorks();
-            if (!remaining.length) {
-                closeFullscreen();
-                return;
-            }
-            currentFsVisibleIndex = currentFsVisibleIndex % remaining.length;
-            currentPhotoIndex = 0;
-            updateFullscreenContent();
         }
 
         function renderWorkCardHtml(work, vIdx, totalInGroup, isSinglePresenterList) {
             const totalPhotos = work.imageKeys.length;
-            const activeIdx = Math.min(cardActivePhoto[work.id] || 0, Math.max(0, totalPhotos - 1));
-            const mainImg = getWorkImageSrc(work, activeIdx);
+            const activeIdx = totalPhotos > 0
+                ? Math.min(cardActivePhoto[work.id] || 0, totalPhotos - 1)
+                : 0;
+            const mainImg = totalPhotos > 0 ? getWorkImageSrc(work, activeIdx) : FALLBACK_IMAGE_SRC;
+            const countLabel = totalPhotos > 0 ? `${activeIdx + 1} / ${totalPhotos}` : 'Fondo';
             const collapsed = isCardCollapsed(work.id);
             const thumbsHtml = totalPhotos > 1
                 ? `<div class="thumbs-strip">
@@ -3648,7 +3628,7 @@
                    </div>`
                 : '';
 
-            const deletePhotoBtnHtml = totalPhotos > 1
+            const deletePhotoBtnHtml = totalPhotos > 0
                 ? `<button class="btn btn-danger btn-xs" onclick="deleteCardPhotoById(${work.id}, ${activeIdx})">
                     Eliminar foto
                    </button>`
@@ -3678,7 +3658,7 @@
                     </div>
                     <div class="card-image-wrapper" onclick="${fsClickArg}">
                         <img src="${mainImg}" alt="${escapeHtml(work.name)}">
-                        <span class="photo-count-pill">${activeIdx + 1} / ${totalPhotos}</span>
+                        <span class="photo-count-pill">${countLabel}</span>
                         <span class="fullscreen-hint">Pantalla completa</span>
                         <div class="collapsed-title-overlay">${escapeHtml(work.name)}</div>
                     </div>
@@ -3750,8 +3730,12 @@
                 const pWorks = works.filter(w => w.presenter === presenterName);
                 const isUnstacked = unstackedPresenterInAll === presenterName;
                 const leadWork = pWorks[0];
-                const leadActivePhoto = Math.min(cardActivePhoto[leadWork.id] || 0, Math.max(0, leadWork.imageKeys.length - 1));
-                const coverSrc = getWorkImageSrc(leadWork, leadActivePhoto);
+                const leadActivePhoto = leadWork.imageKeys.length > 0
+                    ? Math.min(cardActivePhoto[leadWork.id] || 0, leadWork.imageKeys.length - 1)
+                    : 0;
+                const coverSrc = leadWork.imageKeys.length > 0
+                    ? getWorkImageSrc(leadWork, leadActivePhoto)
+                    : FALLBACK_IMAGE_SRC;
                 const jsArg = escapeJsAttr(presenterName);
 
                 if (!isUnstacked) {
@@ -4050,19 +4034,31 @@
         function updateFullscreenContent() {
             const visible = getFullscreenWorks();
             const work = visible[currentFsVisibleIndex];
-            if (!work || !work.imageKeys.length) return;
+            if (!work) return;
 
             resetFsZoom();
-            currentPhotoIndex = Math.max(0, Math.min(currentPhotoIndex, work.imageKeys.length - 1));
-            fsImage.src = getWorkImageSrc(work, currentPhotoIndex);
+            const totalPhotos = work.imageKeys.length;
+            currentPhotoIndex = totalPhotos > 0
+                ? Math.max(0, Math.min(currentPhotoIndex, totalPhotos - 1))
+                : 0;
+
+            fsImage.src = totalPhotos > 0
+                ? getWorkImageSrc(work, currentPhotoIndex)
+                : FALLBACK_IMAGE_SRC;
             document.getElementById('fsTitle').textContent = work.name;
             document.getElementById('fsEvents').textContent = work.events;
             document.getElementById('fsBadgePresenter').textContent = work.presenter;
             document.getElementById('fsBadgeId').textContent = `ID: ${work.code}`;
             document.getElementById('fsBadgeRole').textContent = work.role;
             document.getElementById('fsBadgeType').textContent = normalizeWorkType(work.type);
-            document.getElementById('fsCounter').textContent =
-                `Proceso ${currentFsVisibleIndex + 1} / ${visible.length} · Foto ${currentPhotoIndex + 1} / ${work.imageKeys.length}`;
+            document.getElementById('fsCounter').textContent = totalPhotos > 0
+                ? `Proceso ${currentFsVisibleIndex + 1} / ${visible.length} · Foto ${currentPhotoIndex + 1} / ${totalPhotos}`
+                : `Proceso ${currentFsVisibleIndex + 1} / ${visible.length} · Fondo predeterminado`;
+
+            const deleteBtn = document.getElementById('fsDeleteBtn');
+            if (deleteBtn) {
+                deleteBtn.textContent = totalPhotos > 0 ? 'Quitar foto' : 'Eliminar tarjeta';
+            }
 
             renderFullscreenThumbnails(work);
             showOverlayAndResetTimer();
@@ -4072,9 +4068,10 @@
             const visible = getFullscreenWorks();
             if (!visible.length) return;
             const currentWork = visible[currentFsVisibleIndex];
+            const totalPhotos = currentWork.imageKeys.length;
             const nextPhoto = currentPhotoIndex + step;
 
-            if (nextPhoto >= 0 && nextPhoto < currentWork.imageKeys.length) {
+            if (totalPhotos > 0 && nextPhoto >= 0 && nextPhoto < totalPhotos) {
                 currentPhotoIndex = nextPhoto;
                 updateFullscreenContent();
                 return;
@@ -4095,7 +4092,7 @@
             const prevWorkIdx = currentFsVisibleIndex - 1;
             if (prevWorkIdx >= 0) {
                 currentFsVisibleIndex = prevWorkIdx;
-                currentPhotoIndex = visible[currentFsVisibleIndex].imageKeys.length - 1;
+                currentPhotoIndex = Math.max(0, visible[currentFsVisibleIndex].imageKeys.length - 1);
                 updateFullscreenContent();
             }
         }
