@@ -1718,7 +1718,7 @@
                 <h2 id="formModalTitle">Registrar Nuevo Proceso</h2>
                 <button class="close-modal" onclick="closeModal()">&times;</button>
             </div>
-            <form id="workForm">
+            <form id="workForm" novalidate>
                 <div class="form-grid">
                     <div class="form-group">
                         <label for="workPresenter">Presentador *</label>
@@ -1922,6 +1922,14 @@
 
         let idbPromise = null;
         const imageUrlCache = new Map();
+
+        function resetWorkImagesInput() {
+            const workImagesInput = document.getElementById('workImages');
+            if (!workImagesInput) return;
+            workImagesInput.required = false;
+            workImagesInput.setCustomValidity('');
+            workImagesInput.value = '';
+        }
 
         // Diálogo modal propio (reemplaza alert y confirm nativos)
         function showAppDialog({ title = 'Aviso', message = '', showCancel = false, confirmText = 'Aceptar', isDanger = false }) {
@@ -3240,8 +3248,8 @@
             document.getElementById('formModalTitle').textContent = 'Registrar Nuevo Proceso';
             document.getElementById('submitFormBtn').textContent = 'Publicar en Tablero';
             document.getElementById('createImagesGroup').style.display = 'block';
-            document.getElementById('workImages').required = false;
             document.getElementById('workForm').reset();
+            resetWorkImagesInput();
             document.getElementById('workType').value = '';
             document.getElementById('workPresenter').value = targetPresenter;
             document.getElementById('imagePreviewGrid').innerHTML = '';
@@ -3259,7 +3267,7 @@
             document.getElementById('formModalTitle').textContent = 'Editar Texto del Proceso';
             document.getElementById('submitFormBtn').textContent = 'Guardar Cambios';
             document.getElementById('createImagesGroup').style.display = 'none';
-            document.getElementById('workImages').required = false;
+            resetWorkImagesInput();
 
             document.getElementById('workPresenter').value = work.presenter;
             document.getElementById('workName').value = work.name;
@@ -3273,6 +3281,7 @@
 
         function closeModal() {
             editingWorkId = null;
+            resetWorkImagesInput();
             clearDraftImages();
             modal.classList.remove('active');
         }
@@ -3292,6 +3301,7 @@
 
         document.getElementById('workForm').addEventListener('submit', async function(e) {
             e.preventDefault();
+            resetWorkImagesInput();
 
             const presenter = document.getElementById('workPresenter').value;
             const name = document.getElementById('workName').value.trim();
@@ -3299,6 +3309,11 @@
             const role = document.getElementById('workRole').value;
             const type = normalizeWorkType(document.getElementById('workType').value);
             const events = document.getElementById('workEvents').value.trim();
+
+            if (!presenter || !code || !name || !role || !type || !events) {
+                await showNotice('Completa todos los campos obligatorios marcados con * antes de publicar.', 'Campos incompletos');
+                return;
+            }
 
             if (editingWorkId !== null) {
                 const idx = findWorkIndexById(editingWorkId);
@@ -3374,7 +3389,7 @@
                 return;
             }
 
-            draftImages = [];
+            clearDraftImages();
             if (selectedPresenter && selectedPresenter !== 'ALL' && selectedPresenter !== presenter) {
                 document.getElementById('presenterSelect').value = presenter;
                 handlePresenterSelectionChange(presenter);
