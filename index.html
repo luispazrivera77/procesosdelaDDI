@@ -1031,6 +1031,41 @@
 
         .btn-tour-next:hover { box-shadow: 0 0 20px rgba(217, 119, 54, 0.85); }
 
+        /* Pie de página con contacto WhatsApp */
+        .app-footer {
+            text-align: center;
+            padding: 0.75rem 1.25rem 1.15rem;
+            color: #cbd5e1;
+            font-size: 0.84rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+        }
+
+        .whatsapp-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(37, 211, 102, 0.14);
+            color: #4ade80;
+            border: 1px solid rgba(37, 211, 102, 0.48);
+            padding: 0.32rem 0.8rem;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.82rem;
+            transition: all 0.2s ease;
+        }
+
+        .whatsapp-link:hover {
+            background: rgba(37, 211, 102, 0.26);
+            border-color: #25d366;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(37, 211, 102, 0.35);
+        }
+
         /* Modales */
         .modal-overlay {
             position: fixed;
@@ -1562,8 +1597,8 @@
             <button class="btn btn-outline" id="toggleCompactBtn" title="Recoger o expandir todas las tarjetas de procesos">Recoger tarjetas</button>
             <button class="btn btn-guide-trigger" id="startTourBtn" title="Iniciar guía paso a paso con burbujas indicadoras">Guía</button>
             <button class="btn btn-outline" id="exportJsonBtn" title="Descargar respaldo de procesos en archivo .json">Exportar</button>
-            <button class="btn btn-outline" id="importJsonBtn" title="Cargar procesos desde un archivo .json">Importar</button>
-            <button class="btn btn-outline" id="openNamesBtn" title="Asignar o editar nombres de los 8 presentadores">Nombres</button>
+            <button class="btn btn-outline" id="importJsonBtn" title="Importar un .json nuevo: elimina el anterior y reinicia el reloj a cero">Importar</button>
+            <button class="btn btn-outline" id="openNamesBtn" title="Asignar o editar nombres de los 10 presentadores">Nombres</button>
             <button class="btn btn-danger" id="clearAllWorksBtn" title="Borrar todas las presentaciones (esta acción no se puede deshacer)">Borrar todo</button>
             <button class="btn btn-primary" id="openFormBtn">+ Cargar proceso</button>
         </div>
@@ -1580,13 +1615,26 @@
         </div>
 
         <div class="empty-state" id="emptyState">
-            <h2 id="emptyTitle">Seleccione su nombre</h2>
-            <p id="emptyDesc">Elige tu nombre en la barra superior para ver o cargar tus procesos (máximo 15 registros por presentador), o selecciona "Todos" para revisar el tablero completo.</p>
-            <button class="btn btn-primary" id="emptyActionBtn" onclick="openCreateModal()">+ Cargar primer proceso</button>
+            <h2 id="emptyTitle">Primero asigna los nombres de presentadores</h2>
+            <p id="emptyDesc">Abre <strong>Nombres</strong> para asignar los expositores (10 espacios). Después podrás elegir tu nombre para cargar procesos (máx. 15) o usar <strong>Todos</strong> para ver el tablero.</p>
+            <div style="display:flex; gap:0.6rem; justify-content:center; flex-wrap:wrap;">
+                <button class="btn btn-outline" id="emptyNamesBtn" onclick="openNamesModal()">Configurar nombres</button>
+                <button class="btn btn-primary" id="emptyActionBtn" onclick="openCreateModal()">+ Cargar primer proceso</button>
+            </div>
         </div>
 
         <div class="gallery-grid" id="galleryGrid"></div>
     </main>
+
+    <footer class="app-footer">
+        <span>¿Comentarios o sugerencias?</span>
+        <a class="whatsapp-link"
+           href="https://wa.me/56941524196?text=Hola%20Luis%2C%20te%20escribo%20para%20dejar%20comentarios%20o%20sugerencias%20sobre%20la%20app%20de%20Presentaci%C3%B3n%20Normalizada%20de%20Procesos."
+           target="_blank"
+           rel="noopener noreferrer">
+            WhatsApp · Luis Paz · +56 9 4152 4196
+        </a>
+    </footer>
 
     <!-- Modal de Mensaje / Confirmación Personalizado -->
     <div class="modal-overlay" id="appDialogModal" style="z-index: 2500;">
@@ -1645,7 +1693,7 @@
     <div class="modal-overlay" id="namesModal">
         <div class="modal-box">
             <div class="modal-header">
-                <h2>Asignar Nombres a Presentadores (8 espacios)</h2>
+                <h2>Asignar Nombres a Presentadores (10 espacios)</h2>
                 <button class="close-modal" onclick="closeNamesModal()">&times;</button>
             </div>
             <form id="namesForm">
@@ -1678,7 +1726,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="workId">ID del Proceso / Licitación *</label>
+                        <label for="workId">ID del Proceso *</label>
                         <input type="text" id="workId" required placeholder="Ej: 1234-56-LE26 o ID-01">
                     </div>
 
@@ -1697,16 +1745,7 @@
 
                     <div class="form-group">
                         <label for="workType">Tipo de Proceso *</label>
-                        <select id="workType" required>
-                            <option value="LE">LE</option>
-                            <option value="LP">LP</option>
-                            <option value="LR">LR</option>
-                            <option value="LS">LS</option>
-                            <option value="Compra Ágil">Compra Ágil</option>
-                            <option value="Trato Directo">Trato Directo</option>
-                            <option value="Convenio Marco">Convenio Marco</option>
-                            <option value="Ejecución Directa / Otro">Ejecución Directa / Otro</option>
-                        </select>
+                        <input type="text" id="workType" required placeholder="Ej: LE, LP, Compra Ágil, Trato Directo...">
                     </div>
 
                     <div class="form-group full-width">
@@ -1787,17 +1826,19 @@
     <script>
         const MAX_WORKS_PER_PRESENTER = 15;
         const DEFAULT_PRESENTERS = [
-            'Luis Paz',
-            'Marcelo Araya',
-            'María Eugenia',
-            'Víctor Aros',
-            'Claudio Ardiles',
-            'Christopher Vergara',
+            'Presentador 1',
+            'Presentador 2',
+            'Presentador 3',
+            'Presentador 4',
+            'Presentador 5',
+            'Presentador 6',
             'Presentador 7',
-            'Presentador 8'
+            'Presentador 8',
+            'Presentador 9',
+            'Presentador 10'
         ];
         const STORAGE_KEY = 'procesos_normalizados_v5';
-        const PRESENTERS_KEY = 'presentadores_normalizados_v1';
+        const PRESENTERS_KEY = 'presentadores_normalizados_v2';
         const TOUR_SEEN_KEY = 'tour_burbujas_normalizado_v1';
         const COMPACT_CARDS_KEY = 'tarjetas_compactas_normalizadas_v1';
         const TIMINGS_KEY = 'cronometro_presentaciones_v1';
@@ -1812,14 +1853,14 @@
 
         const TOUR_STEPS = [
             {
-                targetId: 'presenterSelect',
-                title: '1. Selecciona tu nombre',
-                text: 'Elige tu nombre en este desplegable para ver o cargar tus procesos (hasta 15 por presentador) e iniciar automáticamente tu cronómetro, o selecciona <strong>Todos</strong> para ver las pilas por presentador.'
+                targetId: 'openNamesBtn',
+                title: '1. Configura tu nombre primero',
+                text: 'Si aún no ves tu nombre en la lista, abre <strong>Nombres</strong> para asignar o editar tu espacio entre los 10 presentadores y guarda los cambios.'
             },
             {
-                targetId: 'openNamesBtn',
-                title: '2. Personaliza los 8 presentadores',
-                text: 'Haz clic en <strong>Nombres</strong> si necesitas asignar uno de los espacios vacantes o editar el nombre de algún presentador.'
+                targetId: 'presenterSelect',
+                title: '2. Selecciona tu nombre (o Todos)',
+                text: 'Elige tu nombre para ver o cargar tus procesos (hasta 15 por presentador) e iniciar el cronómetro automático si ya tienes procesos cargados, o selecciona <strong>Todos</strong> para revisar las pilas.'
             },
             {
                 targetId: 'openFormBtn',
@@ -1843,8 +1884,8 @@
             },
             {
                 targetId: 'importJsonBtn',
-                title: '7. Importa en el PC de presentación',
-                text: 'En el computador donde se realizará la exposición, pulsa <strong>Importar</strong> y selecciona el archivo <code>.json</code> para incorporar los procesos al tablero.'
+                title: '7. Importa el .json del evento',
+                text: 'Pulsa <strong>Importar</strong> para cargar un nuevo <code>.json</code>: se eliminará el contenido anterior del evento y el reloj volverá a cero.'
             }
         ];
 
@@ -2001,8 +2042,21 @@
             updateTimerBadge();
         }
 
+        function resetAllTimersToZero(restartForSelectedIfHasWorks = false, nowMs = Date.now()) {
+            presentationLogs = {};
+            activeTimerPresenter = null;
+            activeTimerStartMs = null;
+            savePresentationTimings();
+
+            if (restartForSelectedIfHasWorks && selectedPresenter && selectedPresenter !== 'ALL' && getPresenterWorkCount(selectedPresenter) > 0) {
+                startPresenterTimer(selectedPresenter, nowMs);
+            } else {
+                updateTimerBadge();
+            }
+        }
+
         function startPresenterTimer(presenterName, nowMs = Date.now()) {
-            if (!presenterName || presenterName === 'ALL') {
+            if (!presenterName || presenterName === 'ALL' || getPresenterWorkCount(presenterName) === 0) {
                 stopActivePresenterTimer(nowMs);
                 return;
             }
@@ -2019,6 +2073,12 @@
             updateTimerBadge();
         }
 
+        function syncPresenterTimerWithWorks(nowMs = Date.now()) {
+            if (activeTimerPresenter && getPresenterWorkCount(activeTimerPresenter) === 0) {
+                stopActivePresenterTimer(nowMs);
+            }
+        }
+
         function handlePresenterSelectionChange(newSelection) {
             const nowMs = Date.now();
             if (activeTimerPresenter && activeTimerPresenter !== newSelection) {
@@ -2027,10 +2087,10 @@
             selectedPresenter = newSelection;
             unstackedPresenterInAll = null;
 
-            if (newSelection && newSelection !== 'ALL') {
+            if (newSelection && newSelection !== 'ALL' && getPresenterWorkCount(newSelection) > 0) {
                 startPresenterTimer(newSelection, nowMs);
             } else {
-                updateTimerBadge();
+                stopActivePresenterTimer(nowMs);
             }
             renderGallery();
         }
@@ -2160,13 +2220,7 @@
                 'Borrar registro de tiempos'
             );
             if (!confirmed) return;
-            presentationLogs = {};
-            if (activeTimerPresenter) {
-                activeTimerStartMs = Date.now();
-                ensurePresenterLogEntry(activeTimerPresenter);
-            }
-            savePresentationTimings();
-            updateTimerBadge();
+            resetAllTimersToZero(true, Date.now());
             renderTimingsModalContent();
         }
 
@@ -2341,12 +2395,7 @@
         }
 
         function normalizeWorkType(rawVal) {
-            const val = String(rawVal || '').trim();
-            if (/^LE\b/i.test(val)) return 'LE';
-            if (/^LP\b/i.test(val)) return 'LP';
-            if (/^LR\b/i.test(val)) return 'LR';
-            if (/^LS\b/i.test(val)) return 'LS';
-            return val || 'LE';
+            return String(rawVal || '').trim();
         }
 
         function loadPresenters() {
@@ -2354,7 +2403,7 @@
             if (!saved) return;
             try {
                 const parsed = JSON.parse(saved);
-                if (Array.isArray(parsed) && parsed.length === 8) {
+                if (Array.isArray(parsed) && parsed.length === 10) {
                     presenters = parsed.map((val, i) => {
                         const clean = String(val || '').trim();
                         return clean || DEFAULT_PRESENTERS[i];
@@ -2431,10 +2480,8 @@
             const previousTop = selectedPresenter;
             topSelect.innerHTML = [
                 `<option value="">Seleccione su nombre</option>`,
-                ...presenters.map((name, idx) => {
-                    const isVacant = idx >= 6 && name === DEFAULT_PRESENTERS[idx];
-                    const label = isVacant ? `${name} (Vacante)` : name;
-                    return `<option value="${escapeHtml(name)}">${escapeHtml(label)}</option>`;
+                ...presenters.map((name) => {
+                    return `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
                 }),
                 `<option value="ALL">Todos (${presenters.length} presentadores)</option>`
             ].join('');
@@ -2445,10 +2492,8 @@
             topSelect.value = selectedPresenter;
 
             const previousFormVal = formSelect.value;
-            formSelect.innerHTML = presenters.map((name, idx) => {
-                const isVacant = idx >= 6 && name === DEFAULT_PRESENTERS[idx];
-                const label = isVacant ? `${name} (Vacante)` : name;
-                return `<option value="${escapeHtml(name)}">${escapeHtml(label)}</option>`;
+            formSelect.innerHTML = presenters.map((name) => {
+                return `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
             }).join('');
             if (presenters.includes(previousFormVal)) {
                 formSelect.value = previousFormVal;
@@ -2620,11 +2665,10 @@
         function openNamesModal() {
             const container = document.getElementById('presentersConfigGrid');
             container.innerHTML = presenters.map((name, idx) => {
-                const isVacantSlot = idx >= 6;
                 return `
                     <div>
                         <label class="presenter-slot-label" for="presenterInput_${idx}">
-                            Espacio ${idx + 1}${isVacantSlot ? ' (Vacante por defecto)' : ''}
+                            Presentador ${idx + 1}
                         </label>
                         <input type="text"
                                id="presenterInput_${idx}"
@@ -2694,6 +2738,7 @@
             savePresenters();
             saveToStorage();
             syncPresenterSelectors();
+            syncPresenterTimerWithWorks();
             updateTimerBadge();
             renderGallery();
             closeNamesModal();
@@ -2876,6 +2921,7 @@
             importJsonInput.click();
         });
 
+        // Importa un nuevo .json: elimina el existente del evento y reinicia el reloj a cero
         importJsonInput.addEventListener('change', async (e) => {
             const file = e.target.files[0];
             if (!file) return;
@@ -2887,16 +2933,23 @@
                     return;
                 }
 
-                const prevWorks = [...works];
-                let addedCount = 0;
+                const presenterCounts = new Map();
+                const preparedWorks = [];
+                const newlyCreatedKeys = [];
+                let skippedOverLimit = 0;
 
                 for (const raw of imported) {
                     const pres = normalizePresenter(raw.presenter || raw.inspector);
-                    if (getPresenterWorkCount(pres) >= MAX_WORKS_PER_PRESENTER) continue;
                     const rawImgs = Array.isArray(raw.images) ? raw.images : (raw.image ? [raw.image] : []);
                     if (!rawImgs.length) continue;
 
-                    const workId = Date.now() + Math.floor(Math.random() * 100000) + addedCount;
+                    const count = presenterCounts.get(pres) || 0;
+                    if (count >= MAX_WORKS_PER_PRESENTER) {
+                        skippedOverLimit++;
+                        continue;
+                    }
+
+                    const workId = Date.now() + Math.floor(Math.random() * 100000) + preparedWorks.length;
                     const imageKeys = [];
 
                     for (let i = 0; i < rawImgs.length; i++) {
@@ -2906,12 +2959,14 @@
                             await putImageBlobInDB(key, blob);
                             getOrCreateObjectUrl(key, blob);
                             imageKeys.push(key);
+                            newlyCreatedKeys.push(key);
                         }
                     }
 
                     if (!imageKeys.length) continue;
 
-                    works.push({
+                    presenterCounts.set(pres, count + 1);
+                    preparedWorks.push({
                         id: workId,
                         presenter: pres,
                         name: String(raw.name || '').trim(),
@@ -2921,15 +2976,68 @@
                         events: String(raw.events || '').trim(),
                         imageKeys
                     });
-                    addedCount++;
                 }
+
+                if (preparedWorks.length === 0) {
+                    for (const k of newlyCreatedKeys) {
+                        await deleteImageFromDB(k);
+                    }
+                    await showNotice('El archivo no contiene procesos válidos con imágenes para importar.', 'Sin cambios');
+                    return;
+                }
+
+                if (works.length > 0 || Object.keys(presentationLogs).length > 0 || activeTimerPresenter) {
+                    const confirmed = await showConfirm(
+                        `Importar "${file.name}" eliminará las ${works.length} presentación(es) cargadas actualmente y reiniciará el reloj a cero.\n\n¿Deseas continuar?`,
+                        'Reemplazar evento actual',
+                        true
+                    );
+                    if (!confirmed) {
+                        for (const k of newlyCreatedKeys) {
+                            await deleteImageFromDB(k);
+                        }
+                        return;
+                    }
+                }
+
+                const oldKeysToDelete = [];
+                works.forEach(w => {
+                    (w.imageKeys || []).forEach(k => oldKeysToDelete.push(k));
+                });
+
+                const prevWorks = works;
+                works = preparedWorks;
+                cardActivePhoto = {};
+                collapsedCards = {};
+                unstackedPresenterInAll = null;
 
                 if (!saveToStorage()) {
                     works = prevWorks;
+                    for (const k of newlyCreatedKeys) {
+                        await deleteImageFromDB(k);
+                    }
                     return;
                 }
+
+                for (const k of oldKeysToDelete) {
+                    await deleteImageFromDB(k);
+                }
+
+                resetAllTimersToZero(true, Date.now());
+
+                if (fsViewer.classList.contains('active')) {
+                    closeFullscreen();
+                }
+
                 renderGallery();
-                await showNotice(`Se importaron ${addedCount} proceso(s).`, 'Importación completada');
+
+                const extraMsg = skippedOverLimit > 0
+                    ? ` (se omitieron ${skippedOverLimit} por superar el límite de ${MAX_WORKS_PER_PRESENTER} por presentador)`
+                    : '';
+                await showNotice(
+                    `Se cargó el nuevo evento con ${works.length} proceso(s). El registro anterior fue eliminado y el reloj volvió a cero${extraMsg}.`,
+                    'Importación completada'
+                );
             } catch (err) {
                 await showNotice('No se pudo leer el archivo JSON.', 'Error de lectura');
             }
@@ -2963,6 +3071,7 @@
                 unstackedPresenterInAll = null;
             }
             saveToStorage();
+            syncPresenterTimerWithWorks(Date.now());
 
             for (const k of keysToRemove) {
                 await deleteImageFromDB(k);
@@ -3121,7 +3230,7 @@
 
         async function openCreateModal() {
             if (!selectedPresenter) {
-                await showNotice('Primero selecciona tu nombre en la lista desplegable superior.', 'Selecciona un presentador');
+                await showNotice('Primero selecciona un presentador en la lista desplegable superior.', 'Selecciona un presentador');
                 document.getElementById('presenterSelect').focus();
                 return;
             }
@@ -3138,6 +3247,7 @@
             document.getElementById('createImagesGroup').style.display = 'block';
             document.getElementById('workImages').required = true;
             document.getElementById('workForm').reset();
+            document.getElementById('workType').value = '';
             document.getElementById('workPresenter').value = targetPresenter;
             document.getElementById('imagePreviewGrid').innerHTML = '';
             document.getElementById('fileLabelText').textContent = 'Haz clic para seleccionar una o más imágenes (JPG, PNG, WEBP)';
@@ -3214,6 +3324,7 @@
                     works[idx] = backup;
                     return;
                 }
+                syncPresenterTimerWithWorks(Date.now());
                 renderGallery();
                 if (fsViewer.classList.contains('active')) {
                     updateFullscreenContent();
@@ -3275,6 +3386,9 @@
                 document.getElementById('presenterSelect').value = presenter;
                 handlePresenterSelectionChange(presenter);
             } else {
+                if (selectedPresenter === presenter && !activeTimerPresenter) {
+                    startPresenterTimer(presenter, Date.now());
+                }
                 renderGallery();
             }
             closeModal();
@@ -3425,6 +3539,7 @@
                 unstackedPresenterInAll = null;
             }
             saveToStorage();
+            syncPresenterTimerWithWorks(Date.now());
             for (const k of keysToRemove) {
                 await deleteImageFromDB(k);
             }
@@ -3501,6 +3616,7 @@
                 unstackedPresenterInAll = null;
             }
             saveToStorage();
+            syncPresenterTimerWithWorks(Date.now());
             for (const k of keysToRemove) {
                 await deleteImageFromDB(k);
             }
@@ -3694,6 +3810,7 @@
             const grid = document.getElementById('galleryGrid');
             const emptyState = document.getElementById('emptyState');
             const emptyActionBtn = document.getElementById('emptyActionBtn');
+            const emptyNamesBtn = document.getElementById('emptyNamesBtn');
             const counter = document.getElementById('workCounter');
             const visible = getVisibleWorks();
 
@@ -3701,17 +3818,24 @@
             updateClearAllButton();
 
             if (!selectedPresenter) {
+                const hasCustomNames = presenters.some((name, i) => name !== DEFAULT_PRESENTERS[i]);
                 grid.className = 'gallery-grid';
                 counter.textContent = `Sin selección · ${works.length} en total`;
                 openFormBtn.disabled = true;
                 emptyState.style.display = 'block';
                 emptyActionBtn.style.display = 'none';
-                document.getElementById('emptyTitle').textContent = 'Seleccione su nombre';
-                document.getElementById('emptyDesc').textContent = 'Elige tu nombre en la barra superior para administrar o cargar tus procesos (máximo 15 por presentador), o selecciona "Todos" para revisar el tablero completo.';
+                if (emptyNamesBtn) emptyNamesBtn.style.display = 'inline-flex';
+                document.getElementById('emptyTitle').textContent = hasCustomNames
+                    ? 'Elige un presentador o revisa Todos'
+                    : 'Primero asigna los nombres de presentadores';
+                document.getElementById('emptyDesc').innerHTML = hasCustomNames
+                    ? 'Selecciona tu nombre en la barra superior para administrar o cargar tus procesos (máximo 15 por presentador), o elige <strong>Todos</strong> para ver las pilas.'
+                    : 'Abre <strong>Nombres</strong> para asignar los expositores (10 espacios). Después podrás elegir tu nombre para cargar procesos (máx. 15) o usar <strong>Todos</strong> para ver el tablero.';
                 grid.innerHTML = '';
                 return;
             }
 
+            if (emptyNamesBtn) emptyNamesBtn.style.display = 'none';
             emptyActionBtn.style.display = 'inline-flex';
 
             if (selectedPresenter === 'ALL') {
